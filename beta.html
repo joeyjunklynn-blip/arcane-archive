@@ -112,7 +112,7 @@ function arc1749UnitHTML(u){return '<article class="arc1749Unit"><b>'+esc(u.kind
 function arc1749CardHTML(c,a){return (a.missing?'<p>Some rules text is unavailable. Refresh saved card data.</p>':'')+(a.blank?'<p>No explicit Oracle ability text saved. '+(a.implicitBasic?'Basic land types can confer intrinsic mana abilities.':'This may be a card with no rules text.')+'</p>':'')+(a.keywords.length?'<p><b>Saved keywords:</b> '+esc(a.keywords.join(' · '))+'</p>':'')+a.units.map(arc1749UnitHTML).join('')}
 function arc1749AuditHTML(d,z){const all=arc1749Deck(d,z),distinct=new Set(all.filter(x=>x.c.rules).map(x=>x.c.name)).size,known=all.filter(x=>!x.analysis.missing),units=all.reduce((n,x)=>n+x.analysis.units.length,0),unresolved=all.reduce((n,x)=>n+x.analysis.unresolved,0);return '<details class="ux13Section arc1749Audit"><summary>Ability inventory · '+known.length+'/'+all.length+' card entries inspected</summary><p><b>'+units+'</b> rules-text paragraphs inventoried · <b>'+unresolved+'</b> with unresolved structure or no detected mechanic signal.</p><p class="muted">Distinct cards with explicit rules text: '+distinct+'. The current specific matcher considers '+(distinct*(distinct-1))+' possible directional pairings among these cards; not every possible interaction is supported. Every assigned entry and any separately configured commander is inspected with the same rules. A paragraph can contain multiple abilities; pattern signals are not proof of complete comprehension or a valid combo. This inventory does not change your deck score.</p><div class="arc1749List">'+all.map(({c,n,assigned,analysis:a},i)=>'<details class="ux13Section arc1749Card" data-audit1749="'+i+'"><summary>'+esc(c.name)+' · '+(a.missing?'Incomplete text':a.units.length+' text sections')+(assigned?' · ×'+n:' · configured commander')+'</summary><div class="arc1749Lazy"></div></details>').join('')+'</div></details>'}
 function arc1749Bind(root,d,z){const audit=root.querySelector('.arc1749Audit');if(!audit)return;const all=arc1749Deck(d,z);audit.querySelectorAll('[data-audit1749]').forEach(q=>q.addEventListener('toggle',()=>{if(!q.open||q.dataset.loaded)return;const x=all[Number(q.dataset.audit1749)];if(!x)return;q.dataset.loaded='1';q.querySelector('.arc1749Lazy').innerHTML='<div class="interaction177Cards">'+interaction178Card(x.c)+'</div>'+arc1749CardHTML(x.c,x.analysis);interaction177Bind(q,d)}))}
-</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.6.3.12 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
+</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.6.3.13 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;try{state=JSON.parse(localStorage.getItem('arcane-v1'))||state}catch(e){}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function arc15Language(){return ['Guided','Standard','Advanced'].includes(state.communication15)?state.communication15:'Standard'}
 function arc15Record(d,c,from,to){if(!d||!c||from===to)return;const all=d.physical15||(d.physical15=[]);all.push({id:uid(),cardId:c.id,sid:c.sid,name:c.name,set:c.set,num:c.num,finish:c.finish,condition:c.condition,img:c.img,from,to,status:'pending',date:new Date().toISOString()});}
@@ -2457,7 +2457,7 @@ function arc637AssignedPanel(el,d,out,z,legal){
   status.textContent=(done&&!failed?'Assigned assessment complete':'Assigned assessment incomplete · provisional')+' · '+finished+'/'+cards.length+' candidates · '+good.length+' positive combined outcomes'+(failed?' · '+failed+' incomplete or failed candidates':'');
   browser.arc6310Assigned={done:done&&!failed,running:false};browser.arc6310Apply?.();
  }
- async function run(reset=false){if(running)return;if(done&&!reset)return;if(reset){entries=[];failed=0;finished=0;done=false;}snapshot=fingerprint();arc6311Sync();arc6311Foreground++;running=true;stop=false;const token=++generation;browser.arc6310Assigned={done:false,running:true};actions.replaceChildren(cancel);cancel.disabled=false;const baselines=arc6311Baselines();for(let i=finished;i<cards.length;i++){const c=cards[i];if(stop||!browser.isConnected||token!==generation)break;status.textContent='Evaluating assigned cards '+(i+1)+'/'+cards.length+' · '+c.name+' · ranking pending';try{const data=await arc6311Evaluate(c,out,d,()=>!stop&&browser.isConnected&&token===generation,baselines);if(!data)break;entries.push({c,data});if(data.coverage.some(x=>x.failed))failed++;}catch(e){failed++;}finished++;await new Promise(r=>setTimeout(r,0));}running=false;arc6311Foreground=Math.max(0,arc6311Foreground-1);if(!browser.isConnected)return;if(fingerprint()!==snapshot){done=false;failed++;status.textContent='Collection changed during assessment. Re-run assessment.';}else done=!stop&&finished===cards.length;actions.replaceChildren(retry);publish();}
+ async function run(reset=false){if(running)return;if(done&&!reset)return;if(reset){entries=[];failed=0;finished=0;done=false;}snapshot=fingerprint();arc6311Sync();arc6311Foreground++;running=true;stop=false;const token=++generation;browser.arc6310Assigned={done:false,running:true};actions.replaceChildren(cancel);cancel.disabled=false;const baselines=arc6311Baselines();for(let i=finished;i<cards.length;i++){const c=cards[i];if(stop||!browser.isConnected||token!==generation)break;status.textContent='Evaluating assigned cards '+(i+1)+'/'+cards.length+' · '+c.name+' · ranking pending';try{const data=await arc6311Evaluate(c,out,d,()=>!stop&&browser.isConnected&&token===generation,baselines);if(!data||stop||!browser.isConnected||token!==generation)break;entries.push({c,data});if(data.coverage.some(x=>x.failed))failed++;}catch(e){failed++;}finished++;await new Promise(r=>setTimeout(r,0));}running=false;arc6311Foreground=Math.max(0,arc6311Foreground-1);if(!browser.isConnected)return;if(fingerprint()!==snapshot){done=false;failed++;status.textContent='Collection changed during assessment. Re-run assessment.';}else done=!stop&&finished===cards.length;actions.replaceChildren(retry);publish();}
  browser.arc6310Assigned={done,running:false};browser.arc6310Start=()=>{if(!running&&!done&&!finished)run();};browser.arc6310Mode=v=>{const next=v==='safe'?'safe':'max';if(next!==mode){mode=next;if(entries.length&&!running)publish();}};browser.arc6310SearchChanged=()=>{if(entries.length&&!running)publish();};
  if(prepared&&cards.length&&cards.every(c=>prepared.has(c.id))){
   entries=cards.map(c=>({c,data:prepared.get(c.id)}));finished=cards.length;
@@ -2539,88 +2539,132 @@ let arc6311Revision='',arc6311Generation=0,arc6311Foreground=0,arc6311WarmToken=
 const arc6311BaseStats=deckStats,arc6311BaseRender=render,arc6311BaseNavigate=navigate16;
 const arcPrepared=new Map();
 const arc6311Stats=new Map(),arc6311Scores=new Map(),arc6311Paths=new Map();
-function arc6311Fingerprint(){return JSON.stringify(state);}
-function arc6311Sync(force=false){const next=arc6311Fingerprint();if(force||next!==arc6311Revision){arc6311Revision=next;arc6311Generation++;arc6311WarmToken++;arc6311Stats.clear();arc6311Scores.clear();arc6311Paths.clear();arcPrepared.clear();return true;}return false;}
+function arc6311Fingerprint(){return JSON.stringify({...state,decks:state.decks.map(arcAnalysisDeck)});}
+function arc6311Sync(force=false){const next=arc6311Fingerprint();if(force||next!==arc6311Revision){arc6311Revision=next;arc6311Generation++;arc6311WarmToken++;arc6311Stats.clear();arc6311Scores.clear();arc6311Paths.clear();arcPrepared.clear();arcInputs=null;arcJobs.clear();return true;}return false;}
 function arc6311Baseline(d){if(!arc6311Stats.has(d.id))arc6311Stats.set(d.id,arc6311BaseStats(d));return arc6311Stats.get(d.id);}
 function arc6311Baselines(){arc6311Sync();return new Map(state.decks.map(d=>[d.id,arc6311Baseline(d)]));}
 function arc6311Score(d,out,c,z){const key=JSON.stringify([d.id,out?.id||out?.sid||out?.name,c.id||c.sid||c.name]);if(arc6311Scores.has(key))return arc6311Scores.get(key);const result=arc125Utility(out,c,z,arc6311BaseStats(d,c,out));if(arc6311Scores.size>=16000)arc6311Scores.delete(arc6311Scores.keys().next().value);arc6311Scores.set(key,result);return result;}
-async function arc6311Evaluate(c,out,b,alive,baselines){arc6311Sync();const ready=arcPrepared.get(b.id)?.get(out.id)?.get(c.id);if(ready&&!ready.coverage.some(x=>x.failed))return {...ready,results:[...ready.results]};const rev=arc6311Generation,key=JSON.stringify([b.id,out.id,c.id]);if(arc6311Paths.has(key))return arc6311Paths.get(key);const result=await arc639Evaluate(c,out,b,()=>alive()&&rev===arc6311Generation,baselines);if(result&&rev===arc6311Generation&&!result.coverage.some(x=>x.failed)){if(arc6311Paths.size>=180)arc6311Paths.delete(arc6311Paths.keys().next().value);arc6311Paths.set(key,result);}return result;}
 // Reuse baseline stats for render only; transaction validators still use fresh deckStats.
 render=function(){const changed=arc6311Sync();const original=deckStats;deckStats=function(d,extra=null,cut=null){return !extra&&!cut?arc6311Baseline(d):arc6311BaseStats(d,extra,cut);};try{arc6311BaseRender();}finally{deckStats=original;}arc6311Controls();if(changed&&active)arc6311Schedule(active);};
 function arc6311Controls(){const root=document.getElementById('deckIntel');if(!root||!active)return;let btn=document.getElementById('arc6311Refresh'),status=document.getElementById('arc6311Status');if(!btn){btn=document.createElement('button');btn.id='arc6311Refresh';btn.textContent='Refresh deck intelligence';btn.onclick=()=>arc6311Enter(active,true);status=document.createElement('p');status.id='arc6311Status';status.setAttribute('role','status');root.append(btn,status);}status.textContent=arc6311Stats.has(active)?'Deck intelligence prepared · optimization results cached as evaluated':'Deck intelligence awaiting preparation';}
 const arc6311Yield=()=>new Promise(r=>setTimeout(r,0));
 function arc6311Overlay(d,z){let node=document.getElementById('arc6311Loader');if(!node){node=document.createElement('div');node.id='arc6311Loader';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.append(node);}node.replaceChildren();node.hidden=false;node.style.setProperty('--loadingAccent',palette134(d)[0]);const orbit=document.createElement('div');orbit.className='arc6311Orbit';let colors=[...new Set((z?.leaders||[]).flatMap(c=>c.identity||[]))];if(!colors.length&&d.format!=='Commander')colors=[...new Set(state.cards.filter(c=>c.assign?.[d.id]>0).flatMap(c=>c.identity||[]))];if(!colors.length)colors=['C'];if(colors.length===1)colors.push(colors[0]);colors.forEach((c,i)=>{const img=universal178Icon(c);img.style.left=(41+39*Math.sin(i*2*Math.PI/colors.length))+'px';img.style.top=(41-39*Math.cos(i*2*Math.PI/colors.length))+'px';orbit.append(img);});const title=document.createElement('h2');title.textContent=d.name;const progress=document.createElement('p');progress.id='arc6311Progress';progress.textContent='Preparing deck intelligence…';node.append(orbit,title,progress);return node;}
 let arc6311Entry=0;
+const arcJobs=new Map(), arcGrants=new Map();
+let arcDB, arcInputs;
+function arcDatabase(){
+ if(!arcDB)arcDB=new Promise(resolve=>{
+  try{const req=indexedDB.open('arcane-assigned-analysis-13',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('pairs');
+   req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>resolve(null);
+  }catch{resolve(null);}
+ });
+ return arcDB;
+}
+async function arcDisk(key,value){
+ const db=await arcDatabase();if(!db)return null;
+ return new Promise(resolve=>{
+  try{const tx=db.transaction('pairs',value?'readwrite':'readonly'),store=tx.objectStore('pairs');
+   const req=value?store.put(value,key):store.get(key);
+   tx.oncomplete=()=>resolve(value?true:req.result);tx.onerror=tx.onabort=()=>resolve(null);
+  }catch{resolve(null);}
+ });
+}
+async function arcDigest(value){
+ const bytes=new TextEncoder().encode(JSON.stringify(value));
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function arcAnalysisDeck(d){
+ const {icon,appearance153,...inputs}=d;return inputs;
+}
+function arcDependencies(){
+ if(!arcInputs)arcInputs=(async()=>{
+  const cards=state.cards, decks=state.decks;
+  const hashes=await Promise.all(cards.map(c=>arcDigest(c)));
+  const byCard=new Map(cards.map((c,i)=>[c.id,hashes[i]]));
+  const byDeck=new Map(await Promise.all(decks.map(async d=>[d.id,await arcDigest([arcAnalysisDeck(d),cards.filter(c=>c.assign?.[d.id]>0).map(c=>byCard.get(c.id))])])));
+  // Spare availability and transaction reservations can affect legal paths across decks.
+  const shared=await arcDigest([state.chain637,state.cross622,state.communication15,cards.filter(c=>sb63Free(c)>0).map(c=>byCard.get(c.id)),decks.map(d=>[d.id,d.swap147,d.physical15]),cards.filter(c=>arc637Reserved(c,null)||decks.some(d=>arc637PendingBase(c,d)||arc622Linked(c,d))).map(c=>c.id)]);
+  return {byCard,byDeck,shared};
+ })();
+ return arcInputs;
+}
+function arcPacked(data){
+ return {du:data.du,results:data.results.map(({a,fill,su})=>[a.id,fill?.id??null,su]),coverage:data.coverage.map(({a,...stats})=>({...stats,a:a.id}))};
+}
+function arcUnpack(record,job){
+ return {du:record.du,results:record.results.map(([id,fill,su])=>({a:job.decks.get(id),fill:job.cards.get(fill)||null,su})),coverage:record.coverage.map(st=>({...st,a:job.decks.get(st.a)}))};
+}
+function arcJob(d){
+ if(arcJobs.has(d.id))return arcJobs.get(d.id);
+ const z=arc6311Baseline(d),cuts=z.rows.map(r=>r.c).filter(c=>c.metaReady);
+ const assigned=state.cards.filter(c=>c.metaReady&&!arc637Free(c,d)&&arc124Legal(c,z,d)&&state.decks.some(a=>a!==d&&c.assign?.[a.id]>0));
+ const pending=new Map(cuts.map(out=>[out.id,new Map(assigned.filter(c=>c.name!==out.name).map(c=>[c.id,c]))]));
+ const job={d,pending,ready:new Map(cuts.map(c=>[c.id,new Map()])),cards:new Map(state.cards.map(c=>[c.id,c])),decks:new Map(state.decks.map(a=>[a.id,a])),rev:arc6311Generation,baselines:new Map(),count:0,total:[...pending.values()].reduce((n,r)=>n+r.size,0),restored:0,failed:0,unsaved:0,running:false,priority:null,wait:new Map()};
+ arcJobs.set(d.id,job);arcPrepared.set(d.id,job.ready);return job;
+}
+function arcJobStatus(job){
+ const el=document.getElementById('arc6311Status');
+ if(el&&active===job.d.id)el.textContent='Assigned comparisons '+job.count+'/'+job.total+' · '+job.restored+' restored'+(job.failed?' · '+job.failed+' incomplete':'')+(job.unsaved?' · some results available this session only':'');
+}
+async function arcWork(job){
+ if(job.running)return;job.running=true;
+ const alive=()=>job.rev===arc6311Generation&&arcJobs.get(job.d.id)===job;
+ try{
+ const deps=await arcDependencies();
+ while(alive()&&(active===job.d.id||job.wait.size)&&job.pending.size){
+  const urgent=job.priority,cut=urgent&&job.pending.has(urgent[0])?urgent[0]:job.pending.keys().next().value;
+  const row=job.pending.get(cut);if(!row.size){job.pending.delete(cut);continue;}
+  const id=urgent&&cut===urgent[0]&&row.has(urgent[1])?urgent[1]:row.keys().next().value;
+  const c=row.get(id),out=job.cards.get(cut),key=JSON.stringify([cut,id]);
+  const slot=JSON.stringify([job.d.id,cut,id]);
+  const stamp=JSON.stringify([deps.shared,deps.byDeck.get(job.d.id),deps.byCard.get(id),state.decks.filter(a=>c.assign?.[a.id]>0).map(a=>deps.byDeck.get(a.id))]);
+  let data=null;
+  try{
+   const record=await arcDisk(slot);
+   if(!alive())break;
+   if(record?.stamp===stamp){data=arcUnpack(record.data,job);job.restored++;}
+   else{
+    for(const a of [job.d,...state.decks.filter(a=>c.assign?.[a.id]>0)])if(!job.baselines.has(a.id))job.baselines.set(a.id,arc6311Baseline(a));
+    data=await arc639Evaluate(c,out,job.d,alive,job.baselines);
+    if(!alive())break;
+    if(data&&!data.coverage.some(st=>st.failed)){if(!await arcDisk(slot,{stamp,data:arcPacked(data)}))job.unsaved++;}
+   }
+  }catch(e){console.warn('Assigned comparison incomplete',e);}
+  if(!alive())break;
+  if(data)job.ready.get(cut).set(id,data);
+  if(!data||data.coverage.some(st=>st.failed))job.failed++;
+  row.delete(id);job.count++;job.wait.get(key)?.(data);job.wait.delete(key);arcJobStatus(job);
+  if(!row.size)job.pending.delete(cut);
+  await arc6311Yield();
+ }
+ }finally{job.running=false;for(const resolve of job.wait.values())resolve(null);job.wait.clear();}
+}
+async function arc6311Evaluate(c,out,d,alive,baselines){
+ const job=arcJob(d),ready=job.ready.get(out.id)?.get(c.id);
+ if(ready&&!ready.coverage.some(st=>st.failed))return ready;
+ if(!job.pending.get(out.id)?.has(c.id))return arc639Evaluate(c,out,d,alive,baselines);
+ const key=JSON.stringify([out.id,c.id]);job.priority=[out.id,c.id];
+ return new Promise(resolve=>{const prior=job.wait.get(key);job.wait.set(key,value=>{prior?.(value);resolve(value);});arcWork(job);});
+}
 async function arc6311Enter(id,force=false){
- const d=state.decks.find(x=>x.id===id);
- if(!d)return arc6311BaseNavigate(id);
- arc6311Sync(force);
- const serial=++arc6311Entry, revision=arc6311Generation;
- const alive=()=>serial===arc6311Entry&&revision===arc6311Generation;
- const existing=document.getElementById('arc6311Loader');
- if(arcPrepared.has(id)){if(existing)existing.hidden=true;return arc6311BaseNavigate(id);}
- const overlay=arc6311Overlay(d,{leaders:Object.values(d.leaders||{}).filter(x=>x&&x.identity)});
- const progress=overlay.querySelector('#arc6311Progress');
+ const d=state.decks.find(a=>a.id===id);if(!d)return arc6311BaseNavigate(id);
+ arc6311Sync(force);const serial=++arc6311Entry;
+ const overlay=arc6311Overlay(d,{leaders:Object.values(d.leaders||{}).filter(c=>c?.identity)});
  try{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  if(!alive())return;
-  const z=arc6311Baseline(d);arc12Snapshot(z);
-  const cuts=z.rows.map(row=>row.c).filter(c=>c.metaReady);
-  const allowedCuts=new Set(arc622Cuts(d,z));
-  const assigned=state.cards.filter(c=>c.metaReady&&!arc637Free(c,d)&&arc124Legal(c,z,d)&&state.decks.some(a=>a!==d&&c.assign?.[a.id]>0));
-  const byCut=new Map(cuts.map(out=>[out.id,new Map()]));
-  const reserved=c=>arc637Reserved(c,null)||state.decks.some(deck=>arc637PendingBase(c,deck)||arc622Linked(c,deck));
-  const conflicts=new Set(state.cards.filter(reserved));
-  let last=performance.now();
-  for(let index=0;index<assigned.length;index++){
-   if(!alive())return;
-   const c=assigned[index];
-   progress.textContent='Preparing assigned replacements '+(index+1)+'/'+assigned.length+' · '+c.name;
-   const sources=[];
-   for(const a of state.decks.filter(a=>a!==d&&c.assign?.[a.id]>0)){
-    const za=arc6311Baseline(a),eligible=arc622SourceOK(c,a,za)&&arc622DestOK(c,d,z);
-    const fills=[];let failed=0;
-    if(eligible&&!conflicts.has(c)){
-     for(const fill of state.cards){
-      if(!alive())return;
-      if(fill.id!==c.id&&sb63Free(fill)>0&&!conflicts.has(fill)&&arc124Legal(fill,za,a)&&!arc622Protected(fill,a,za)){
-       try{const su=arc6311Score(a,c,fill,za);if(!Number.isFinite(su.total))throw Error();fills.push({a,fill,su});}catch{failed++;}
-      }
-      if(performance.now()-last>16){await arc6311Yield();last=performance.now();}
-     }
-    }
-    sources.push({a,za,eligible,fills,failed});
-   }
-   for(const out of cuts){
-    if(!alive())return;
-    if(c.name===out.name)continue;
-    const results=[],coverage=[];
-    try{
-     const du=arc6311Score(d,out,c,z);
-     for(const {a,za,eligible,fills,failed} of sources){
-      const stats={a,examined:0,evaluated:0,excluded:0,failed:0,reciprocal:'Ineligible'};coverage.push(stats);
-      if(!eligible||!allowedCuts.has(out)){stats.blocked=true;continue;}
-      if(arc623CanReturn(out,a,za,c)){try{const su=arc6311Score(a,c,out,za);if(!Number.isFinite(su.total))throw Error();results.push({a,su,fill:null});stats.reciprocal='Evaluated';}catch{stats.failed++;stats.reciprocal='Unable to score';}}
-      stats.examined=state.cards.length;
-      if(!conflicts.has(out)){for(const path of fills)if(path.fill.id!==out.id){results.push(path);stats.evaluated++;}stats.failed+=failed;}
-      stats.excluded=stats.examined-stats.evaluated-(conflicts.has(out)?0:failed);
-     }
-     byCut.get(out.id).set(c.id,{du,results,coverage});
-    }catch{/* Missing entries can be retried with the existing assessment. */}
-    if(performance.now()-last>16){await arc6311Yield();last=performance.now();}
-   }
-  }
-  if(!alive())return;
-  arcPrepared.set(id,byCut);arc6311BaseNavigate(id);
- }catch(e){console.warn('Deck preparation incomplete',e);if(alive())arc6311BaseNavigate(id);}
- finally{if(serial===arc6311Entry)overlay.hidden=true;}
+  if(serial!==arc6311Entry)return;
+  arc6311BaseNavigate(id);
+ }finally{if(serial===arc6311Entry)overlay.hidden=true;}
+ arc6311Schedule(id);
 }
-navigate16=function(id){if(state.decks.some(d=>d.id===id))return arc6311Enter(id);arc6311Entry++;const node=document.getElementById('arc6311Loader');if(node)node.hidden=true;arc6311WarmToken++;return arc6311BaseNavigate(id);};
-// Source replacement scores are independent of the selected destination cut. Warm these once per revision.
 function arc6311Schedule(id){
  const token=++arc6311WarmToken;
- setTimeout(()=>{if(token===arc6311WarmToken&&active===id&&!arcPrepared.has(id))arc6311Enter(id);},0);
+ setTimeout(()=>{if(token!==arc6311WarmToken||active!==id)return;
+ const d=state.decks.find(a=>a.id===id);if(d){const job=arcJob(d);arcJobStatus(job);arcWork(job).catch(e=>console.warn('Preparation interrupted',e));}},0);
 }
-arc6311Sync();arc6311Controls();
+navigate16=function(id){if(state.decks.some(d=>d.id===id))return arc6311Enter(id);arc6311Entry++;const node=document.getElementById('arc6311Loader');if(node)node.hidden=true;arc6311WarmToken++;return arc6311BaseNavigate(id);};
+arc6311Sync();arc6311Controls();if(active)arc6311Schedule(active);
 </script>
 </body></html>
