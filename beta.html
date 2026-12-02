@@ -112,7 +112,7 @@ function arc1749UnitHTML(u){return '<article class="arc1749Unit"><b>'+esc(u.kind
 function arc1749CardHTML(c,a){return (a.missing?'<p>Some rules text is unavailable. Refresh saved card data.</p>':'')+(a.blank?'<p>No explicit Oracle ability text saved. '+(a.implicitBasic?'Basic land types can confer intrinsic mana abilities.':'This may be a card with no rules text.')+'</p>':'')+(a.keywords.length?'<p><b>Saved keywords:</b> '+esc(a.keywords.join(' · '))+'</p>':'')+a.units.map(arc1749UnitHTML).join('')}
 function arc1749AuditHTML(d,z){const all=arc1749Deck(d,z),distinct=new Set(all.filter(x=>x.c.rules).map(x=>x.c.name)).size,known=all.filter(x=>!x.analysis.missing),units=all.reduce((n,x)=>n+x.analysis.units.length,0),unresolved=all.reduce((n,x)=>n+x.analysis.unresolved,0);return '<details class="ux13Section arc1749Audit"><summary>Ability inventory · '+known.length+'/'+all.length+' card entries inspected</summary><p><b>'+units+'</b> rules-text paragraphs inventoried · <b>'+unresolved+'</b> with unresolved structure or no detected mechanic signal.</p><p class="muted">Distinct cards with explicit rules text: '+distinct+'. The current specific matcher considers '+(distinct*(distinct-1))+' possible directional pairings among these cards; not every possible interaction is supported. Every assigned entry and any separately configured commander is inspected with the same rules. A paragraph can contain multiple abilities; pattern signals are not proof of complete comprehension or a valid combo. This inventory does not change your deck score.</p><div class="arc1749List">'+all.map(({c,n,assigned,analysis:a},i)=>'<details class="ux13Section arc1749Card" data-audit1749="'+i+'"><summary>'+esc(c.name)+' · '+(a.missing?'Incomplete text':a.units.length+' text sections')+(assigned?' · ×'+n:' · configured commander')+'</summary><div class="arc1749Lazy"></div></details>').join('')+'</div></details>'}
 function arc1749Bind(root,d,z){const audit=root.querySelector('.arc1749Audit');if(!audit)return;const all=arc1749Deck(d,z);audit.querySelectorAll('[data-audit1749]').forEach(q=>q.addEventListener('toggle',()=>{if(!q.open||q.dataset.loaded)return;const x=all[Number(q.dataset.audit1749)];if(!x)return;q.dataset.loaded='1';q.querySelector('.arc1749Lazy').innerHTML='<div class="interaction177Cards">'+interaction178Card(x.c)+'</div>'+arc1749CardHTML(x.c,x.analysis);interaction177Bind(q,d)}))}
-</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.9 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
+</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.10 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;try{state=JSON.parse(localStorage.getItem('arcane-v1'))||state}catch(e){}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function arc15Language(){return ['Guided','Standard','Advanced'].includes(state.communication15)?state.communication15:'Standard'}
 function arc15Record(d,c,from,to){if(!d||!c||from===to)return;const all=d.physical15||(d.physical15=[]);all.push({id:uid(),cardId:c.id,sid:c.sid,name:c.name,set:c.set,num:c.num,finish:c.finish,condition:c.condition,img:c.img,from,to,status:'pending',date:new Date().toISOString()});}
@@ -164,7 +164,7 @@ function commitScan(){let rows=scanRows.filter(r=>!r.skip);if(!rows.length)retur
 function nextScan(){closeM()}
 
 function detail(id){let c=state.cards.find(x=>x.id===id);open(`<h2>${esc(c.name)}</h2><div style="max-width:220px;margin:auto">${detailImage154(c)}</div>${universal178Slot(c)}<p>${esc(c.set)} · ${esc(c.condition)} · ${esc(c.finish)} · ${price(c)}</p><p>Collector #${esc(c.num)} · MV ${c.mv??'unknown'} · ${esc(c.releasedAt||'Release unknown')}</p>${fitDetail169(c)}${marketDetail16(c)}<label>Owned quantity<input id=editqty type=number min=1 value=${c.qty}></label><button onclick="let c=state.cards.find(x=>x.id==='${id}');let n=Math.max(1,Math.floor(Number($('editqty').value)||1));if(n<Object.values(c.assign).reduce((a,b)=>a+b,0)){alert('Remove deck assignments first');return}c.qty=n;save();detail('${id}')">Save quantity</button>${legality14(c)}<button onclick="refreshLegal14('${id}')">Refresh format legality</button><h2>Deck assignments</h2>${state.decks.map(d=>`<label>${esc(d.icon+' '+d.name)}<input type=number min=0 max=${c.qty} value=${c.assign[d.id]||0} onchange="assign('${id}','${d.id}',this.value)"></label>`).join('')||'Create a deck first.'}<button onclick="if(confirm('Remove this card?')){state.cards=state.cards.filter(x=>x.id!=='${id}');save();closeM()}">Remove card</button> ${closeBtn}`)}function copyLimit(c,d){if(/Basic.*Land/i.test(c.type||''))return Infinity;let r=c.rules||'';if(/a deck can have any number of cards named/i.test(r))return Infinity;let m=r.match(/a deck can have up to (\w+) cards named/i);if(m){let n={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10}[m[1].toLowerCase()]||Number(m[1]);if(n)return n}return d.format==='Commander'?1:['Standard','Modern','Pioneer','Pauper','Legacy','Vintage'].includes(d.format)?(d.format==='Vintage'&&c.legalities?.vintage==='restricted'?1:4):Infinity}function maxAssign(c,d){let reserved=['In trade binder','Listed','Available for trade'].includes(c.trade16?.status)?Number(c.trade16.qty||0):0;let other=state.cards.filter(x=>x.id!==c.id&&x.name===c.name).reduce((a,x)=>a+(x.assign?.[d.id]||0),0);return Math.max(0,Math.min(c.qty-reserved-Object.entries(c.assign||{}).filter(([k])=>k!==d.id).reduce((a,[k,v])=>a+v,0),copyLimit(c,d)-other))}function assign(id,d,n){let c=state.cards.find(x=>x.id===id),deck=state.decks.find(x=>x.id===d);n=Math.max(0,Math.floor(Number(n)||0));if(n>(c.assign[d]||0)&&n>maxAssign(c,deck)){alert('Not enough available copies or format copy limit reached. Load card details for exceptions.');detail(id);return}const current=Number(c.assign[d]||0);if(n<current){const pending=(deck.physical15||[]).find(x=>x.cardId===c.id&&x.status==='pending'&&x.deferred161);if(pending){pending.to=n;}else{arc15Record(deck,c,current,n);deck.physical15.at(-1).deferred161=true;}save();return;}if(n>current&&(deck.physical15||[]).some(x=>x.cardId===c.id&&x.status==='pending'&&x.deferred161)){alert('Confirm or cancel the pending removal in Deck History first.');return;}arc15Record(deck,c,current,n);c.assign[d]=n;save()}function bulk(){if(!selected.size||!state.decks.length){alert('Select cards and create a deck first.');return}open(`<h2>Assign selected cards</h2><label>Deck<select id=bd>${state.decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')}</select></label><label>Additional copies per entry<input id=bqty type=number min=1 value=1></label><button class=primary onclick="applyBulk()">Assign copies</button> ${closeBtn}`)}function applyBulk(){let d=state.decks.find(x=>x.id===$('bd').value),n=Math.max(1,Math.floor(Number($('bqty').value)||1)),short=0;for(let c of state.cards.filter(x=>selected.has(x.id))){let old=c.assign[d.id]||0,add=Math.max(0,Math.min(n,maxAssign(c,d)-old));arc15Record(d,c,old,old+add);c.assign[d.id]=old+add;if(add<n)short++}selected.clear();save();closeM();if(short)alert(short+' entries limited by availability or format rules.')}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='arcane-archive.json';a.click()}async function restore(e){try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.cards)||!Array.isArray(x.decks))throw Error();if(confirm('Replace current collection with backup?')){state=x;active='';save()}}catch{alert('Invalid backup')}}
-function metadata(c){return {colors:c.colors||[...new Set((c.card_faces||[]).flatMap(f=>f.colors||[]))],identity:Array.isArray(c.color_identity)?c.color_identity:null,rules:c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text||'').join(' '),keywords:c.keywords||[],type:c.type_line||'',mv:c.cmc??null,manaCost:c.mana_cost||"",legalities:c.legalities||{},legalChecked:Date.now(),gameChanger:typeof c.game_changer==='boolean'?c.game_changer:undefined,releasedAt:c.released_at||null,faces:(c.card_faces||[]).filter(f=>f.image_uris?.normal).map(f=>({name:f.name,img:f.image_uris.normal,rules:f.oracle_text||'',type:f.type_line||'',manaCost:f.mana_cost||''})),facesChecked:true,metaReady:true}}
+function metadata(c){return {colors:c.colors||[...new Set((c.card_faces||[]).flatMap(f=>f.colors||[]))],identity:Array.isArray(c.color_identity)?c.color_identity:null,rules:c.oracle_text||(c.card_faces||[]).map(f=>f.oracle_text||'').join(' '),keywords:c.keywords||[],type:c.type_line||'',power:c.power??c.card_faces?.[0]?.power??null,mv:c.cmc??null,manaCost:c.mana_cost||"",legalities:c.legalities||{},legalChecked:Date.now(),gameChanger:typeof c.game_changer==='boolean'?c.game_changer:undefined,releasedAt:c.released_at||null,faces:(c.card_faces||[]).filter(f=>f.image_uris?.normal).map(f=>({name:f.name,img:f.image_uris.normal,rules:f.oracle_text||'',type:f.type_line||'',manaCost:f.mana_cost||''})),facesChecked:true,metaReady:true}}
 function visibleCards(f=$('df').value){let color=$('color').value,k=norm($('keyword').value);return state.cards.filter(c=>(!$('gcFilter').value||($('gcFilter').value==='yes'?c.gameChanger===true:typeof c.gameChanger!=='boolean'))&&(!active||c.assign?.[active])&&norm(c.name).includes(norm($('q').value))&&(!$('condition').value||c.condition===$('condition').value)&&(!$('finish').value||c.finish===$('finish').value)&&(!f||(f==='none'?!Object.values(c.assign||{}).some(Boolean):c.assign?.[f]))&&(!color||(c.metaReady&&(color==='M'?c.colors.length>1:color==='C'?c.colors.length===0:c.colors.includes(color))))&&(!k||(c.metaReady&&norm([c.rules,c.type,...c.keywords].join(' ')).includes(k))))}
 function updateSelection(){$('selection').textContent=selected.size?selected.size+' selected':'';$('selection').hidden=!selected.size;let missing=state.cards.filter(c=>!c.metaReady||!c.legalities||c.mv==null||typeof c.gameChanger!=='boolean').length;$('metadata').hidden=!missing;if(!hydrating)$('metaStatus').textContent=missing?missing+' existing entries need card details before color and keyword filters can include them. Tap Load card details.':''}
 function selectFiltered(){selectMode169=true;selected=new Set(visibleCards().map(c=>c.id));render()}
@@ -261,11 +261,22 @@ function target152(v){let d=state.decks.find(x=>x.id===active);if(d){d.target152
 function gcMark(c){return c.gameChanger===true?'<div class="gcMark" title="Designated Commander Game Changer">✦ Game Changer</div>':''}
 function inlineLegal(c){return `<details class="inlineLegal"><summary>Format legality</summary>${c.legalities&&Object.keys(c.legalities).length?Object.entries(c.legalities).map(([k,v])=>`<div class="legalRow"><span>${esc(k)}</span><strong style="color:${v==='legal'?'#8ed7a6':v==='banned'?'#ff9696':'#d0c9bb'}">${esc(v.replaceAll('_',' '))}</strong></div>`).join(''):'<p>Not loaded yet.</p>'}<small>${c.legalChecked?'Checked '+new Date(c.legalChecked).toLocaleDateString():'Status unknown'}</small><button onclick="refreshInline('${c.id}',this)">Refresh legality</button></details>`}
 async function refreshInline(id,btn){let c=state.cards.find(x=>x.id===id);if(!c?.sid)return;btn.disabled=true;try{let r=await fetch('https://api.scryfall.com/cards/'+encodeURIComponent(c.sid));if(!r.ok)throw Error();Object.assign(c,metadata(await r.json()));save();let ix=[...document.querySelectorAll('.inlineLegal')].find(x=>x.querySelector('button')?.getAttribute('onclick')?.includes(id));if(ix)ix.open=true}catch{btn.disabled=false;btn.textContent='Retry refresh'}}
-function arcBracketPace(pace,reasons,floor){
- const level=({early:4,upgraded:3,core:2})[pace];
- if(level)reasons.push('Your recorded typical win pressure suggests Bracket '+level+'. Detected decklist restrictions can raise the estimate.');
- if(!floor&&!level)reasons.push('Core is the starting point. The detected decklist evidence cannot distinguish Core from Upgraded without knowing when this deck typically threatens a win.');
- return level||2;
+function arcBracketTiming(base,pace=''){
+ const median=base.forecast?.median;
+ const recorded=({early:4,upgraded:3,core:2})[pace];
+ // These are Arcane's turn bands. The hard floor comes from decklist evidence.
+ const modeled=median?median<=6?4:median<=8?3:2:null;
+ const timing=recorded??modeled;
+ const reasons=[...(base.evidenceReasons||[])];
+ if(recorded)reasons.push('Using your observed win pace for the timing component.');
+ else if(modeled)reasons.push('The turn '+median+' median modeled win threat suggests Bracket '+modeled+' for timing.');
+ else if(!base.floor)reasons.push('Core is the starting point while the modeled routes have no median win threat.');
+ const estimate=Math.max(base.floor||2,timing||2);
+ if(base.floor&&timing&&base.floor>timing)reasons.push('Detected decklist evidence sets a minimum of Bracket '+base.floor+'.');
+ const starting=!base.floor&&!timing;
+ const confidence=base.limited?'Limited decklist evidence':recorded?'Decklist and observed pace':
+  modeled?'Decklist and modeled pace':'Decklist evidence';
+ return {...base,estimate,starting,confidence,reasons};
 }
 function arcBracketEvidence(z){
  const byName=new Map();
@@ -307,14 +318,11 @@ function arcBracketEvidence(z){
  if(directLandDenial.length)reasons.push('Direct mass land denial indicates Bracket 4 or higher: '+directLandDenial.join(', ')+'.');
  if(namedPairs.length)reasons.push('Documented two-card infinite packages with the named cards present: '+namedPairs.map(p=>p.name).join(' · ')+'. Check board requirements and timing.');
  if(repeatableTurns)reasons.push('A documented infinite extra-turn loop indicates Bracket 4 or higher.');
- const paceBracket=arcBracketPace(pace,reasons,floor);
  if(documented.some(p=>p.conditional))reasons.push('Some documented packages require additional pieces or conditions. Review them in Synergies & Combos.');
  if(land.length||turns.length)reasons.push('Review possible land denial and extra turns with your pod. The card list does not establish practical timing or repeatability.');
- const estimate=Math.max(floor||2,paceBracket||2);
- const starting=!floor&&!pace;
- const confidence=z.total<100||unknown.length||!match?'Limited evidence':
-  starting?'Starting estimate':pace?'Decklist and observed pace':'Decklist estimate';
- return {floor,estimate,starting,confidence,reasons,gc,unknown,land,turns,pairs:documented};
+ const forecast=z.arc17Hypothetical?null:arcWinForecast(z,match);
+ const limited=z.total<100||unknown.length>0||!match;
+ return arcBracketTiming({floor,forecast,limited,evidenceReasons:reasons,gc,unknown,land,turns,pairs:documented},pace);
 }
 
 function bracketEstimate(d,z){
@@ -336,7 +344,7 @@ function arcBracketNotes(b){
  if(!b.ready)return '<p class="muted">Bracket evidence will be available after analysis.</p>';
  const list=(title,items,empty)=>'<p><b>'+title+':</b> '+esc(items.join(' · ')||empty)+'</p>';
  return (b.confidence?'<p><b>'+esc(b.confidence)+'</b></p>':'')+
-  (b.reasons||[]).map(reason=>'<p>'+esc(reason)+'</p>').join('')+
+  (b.reasons||[]).map(reason=>'<p>'+esc(reason)+'</p>').join('')+arcWinForecastHTML(b.forecast)+
   list('Game Changers',b.gc,'None detected')+
   (b.unknown.length?list('Unknown Game Changer status',b.unknown,''):'')+
   list('Documented two-card infinite lines',b.pairs.map(p=>p.name+(p.conditional?' (additional requirements)':'')),'None found in the index')+
@@ -350,8 +358,8 @@ function bracketPanel(d,z){
  return '<section class="bracket141"><h3>Commander bracket</h3><strong>'+esc(override||arcBracketTitle(b))+'</strong>'+
   (override&&b.floor&&Number(override.charAt(0))<b.floor?'<p>Your selected bracket is below the floor indicated by detected bracket evidence.</p>':'')+
   arcBracketNotes(b)+'<p><a href="https://magic.wizards.com/en/formats/commander" target="_blank" rel="noopener">Wizards’ Commander bracket guidelines</a></p>'+
-  '<label>When does this deck usually threaten to win?<select onchange="state.decks.find(x=>x.id===active).bracketPace=this.value;save();this.closest(&quot;dialog&quot;)?.close()">'+
-  [['','Unknown'],['early','Turn 6 or earlier'],['upgraded','Turn 7 or 8'],['core','Turn 9 or later']].map(([value,label])=>'<option value="'+value+'" '+((d.bracketPace||'')===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+  '<label>Use observed pace instead of the model (optional)<select onchange="state.decks.find(x=>x.id===active).bracketPace=this.value;save();this.closest(&quot;dialog&quot;)?.close()">'+
+  [['','Use modeled pace'],['early','Turn 6 or earlier'],['upgraded','Turn 7 or 8'],['core','Turn 9 or later']].map(([value,label])=>'<option value="'+value+'" '+((d.bracketPace||'')===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
   '<label>Choose your bracket<select onchange="state.decks.find(x=>x.id===active).bracketOverride=this.value;save()"><option value="">Use automatic estimate</option>'+
   labels.map(label=>'<option '+(override===label?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label></section>';
 }
@@ -2777,7 +2785,7 @@ const arc6311BaseStats=deckStats,arc6311BaseRender=render,arc6311BaseNavigate=na
 const arc6311Stats=new Map(),arc6311Scores=new Map(),arc6311Paths=new Map();
 function arc6311Fingerprint(){return JSON.stringify({...state,decks:state.decks.map(arcAnalysisDeck)});}
 function arc6311Sync(force=false){const next=arc6311Fingerprint();if(force||next!==arc6311Revision){arc6311Revision=next;arc6311Generation++;arc6311WarmToken++;arc6311Stats.clear();arc6311Scores.clear();arc6311Paths.clear();arcInputs=null;arcLookup16=null;return true;}return false;}
-const arcRatingModel='construction-179/bracket-179';
+const arcRatingModel='construction-179/bracket-1710';
 const arcRatingStorage='arcane-completed-ratings';
 let arcRatings={};
 try{arcRatings=JSON.parse(localStorage.getItem(arcRatingStorage))||{};}catch{}
@@ -2810,11 +2818,7 @@ function arcRatingSnapshot(d,z,refresh=false){
   // A pace edit is bracket-only, and can reuse the saved evidence offline.
   const snapshot=saved.bracket;
   if(snapshot){
-   const previousPace=(snapshot.reasons||[]).filter(reason=>!reason.startsWith('Your recorded typical win pressure')&&!reason.startsWith('Core is the starting point.'));
-   const paceBracket=arcBracketPace(pace,previousPace,snapshot.floor);
-   saved.bracket={...snapshot,reasons:previousPace,estimate:Math.max(snapshot.floor||2,paceBracket),
-    starting:!snapshot.floor&&paceBracket===2&&!pace,
-    confidence:snapshot.confidence==='Limited evidence'?snapshot.confidence:pace?'Decklist and observed pace':snapshot.floor?'Decklist estimate':'Starting estimate'};
+   saved.bracket=arcBracketTiming(snapshot,pace);
    saved.pace=pace;
    try{localStorage.setItem(arcRatingStorage,JSON.stringify(arcRatings));}catch{}
    return saved;
@@ -3255,6 +3259,271 @@ function arcApplyDeckScore(z){
  return z;
 }
 
+// Deterministic, bounded goldfish. Card text effects are opt-in and intentionally narrow.
+function arcWinCard(c, commander, colors) {
+ const rules=(c.rules||'').replace(/\([^()]*\)/g,'').trim();
+ const type=c.type||'';
+ const creature=/\bCreature\b/.test(type.split('—')[0]);
+ const land=arc161LandKind(c)==='land';
+ const spell=/\b(?:Instant|Sorcery)\b/.test(type.split('—')[0]);
+ const key=combo173Norm(c.name);
+ const cost=(c.manaCost||'').match(/\{[^}]+\}/g)?.map(s=>s.slice(1,-1));
+ const pips=cost?.filter(s=>/^[WUBRGC]$/.test(s))||[];
+ const generic=cost&&cost.every(s=>/^(?:\d+|[WUBRGC])$/.test(s))
+  ? cost.reduce((sum,s)=>sum+(/^\d+$/.test(s)?Number(s):0),0) : null;
+ const powerText=c.power??({
+  'rhoda, geist avenger':'3','timin, youthful geist':'3','justice, vance astrovik':'2',
+  'momo, friendly flier':'1','mj, rising star':'2'
+ })[key];
+ const power=creature&&/^-?\d+$/.test(powerText??'')?Number(powerText):null;
+ const mana=[];
+ let fixedProduction=null;
+ if(land)for(const [t,k] of Object.entries({Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'}))
+  if(new RegExp('\\b'+t+'\\b').test(type.split('—')[1]||''))mana.push(k);
+ for(const line of rules.split('\n')){
+  const tap=line.trim().match(/^\{T\}: Add (.+?)\.?$/i);
+  if(!tap)continue;
+  const reply=tap[1];
+  if(/^one mana of any color$/i.test(reply))mana.push('WUBRG');
+  else if(/^one mana of any color in your commander.s color identity$/i.test(reply)&&colors)mana.push(colors);
+  else if(/^(?:\{[WUBRGC]\})+$/i.test(reply)){
+   const symbols=[...reply.matchAll(/\{([WUBRGC])\}/gi)].map(m=>m[1]);
+   if(symbols.length>1){fixedProduction=symbols;break;}
+   mana.push(...symbols);
+  }else if(/^\{[WUBRGC]\}(?:(?:, | or |, or )\{[WUBRGC]\})+$/i.test(reply)){
+   mana.push([...reply.matchAll(/\{([WUBRGC])\}/gi)].map(m=>m[1]).join(''));
+  }
+ }
+ if(land&&key==='wastes')mana.push('C');
+ const flexible=[...new Set(mana.join(''))].join('');
+ const sources=fixedProduction||(flexible?[flexible]:[]);
+ const drawText=rules.match(/^Draw (a|one|two|three|four|[2-4]) cards?\.$/i);
+ const etbDraw=rules.split('\n').map(line=>line.match(/^When (.+?) enters(?: the battlefield)?, draw (a|one|two|three|four|[2-4]) cards?\.$/i))
+  .find(m=>m&&(/^(?:this (?:creature|permanent|artifact|enchantment)|it)$/i.test(m[1])||key.split(',')[0]===combo173Norm(m[1])));
+ const drawWord=spell?drawText?.[1]:etbDraw?.[2];
+ const draw=Number(drawWord?.toLowerCase().replace(/^a$|^one$/,'1').replace('two','2').replace('three','3').replace('four','4'))||0;
+ const basicRamp=spell?rules.match(/^Search your library for a basic land card, put (?:that card|it) onto the battlefield( tapped)?, then shuffle\.$/i):null;
+ const tutor=spell&&/^Search your library for a card, put (?:that card|it) into your hand, then shuffle\.$/i.test(rules);
+ const life=spell&&/^You gain (?:one|two|three|four|five|\d+) life\.$/i.test(rules);
+ const fly=/\bflying\b/i.test((c.keywords||[]).join(' '))||/^Flying(?:\s*$|,)/im.test(rules);
+ const haste=/\bhaste\b/i.test((c.keywords||[]).join(' '))||/^Haste(?:\s*$|,)/im.test(rules);
+ return {key,name:c.name,commander,creature,land,spell,generic,pips,power,
+  sources,tapped:/\benters(?: the battlefield)? tapped\b/i.test(rules),
+  draw,tutor,life,fly,haste,basicRamp:!!basicRamp,rampTapped:!!basicRamp?.[1],basic:/^Basic Land\b/.test(type),
+  attacks:!/^Defender\b/im.test(rules)&&!/^.+ can['’]t attack\.$/im.test(rules)&&!(c.keywords||[]).includes('Defender'),lemur:/\bLemur\b/.test(type),legend:/^Legendary\b/.test(type),
+  lifelink:/\blifelink\b/i.test((c.keywords||[]).join(' '))||/^Lifelink(?:\s*$|,)/im.test(rules)};
+}
+
+function arcWinSpend(mana,pips,generic){
+ if(mana.length<pips.length+generic)return null;
+ const matched=Array(mana.length).fill(-1);
+ function match(i,seen){
+  for(let j=0;j<mana.length;j++)if(!seen[j]&&mana[j].includes(pips[i])){
+   seen[j]=true;
+   if(matched[j]===-1||match(matched[j],seen)){matched[j]=i;return true;}
+  }
+  return false;
+ }
+ for(let i=0;i<pips.length;i++)if(!match(i,[]))return null;
+ const unused=mana.filter((_,i)=>matched[i]===-1);
+ return unused.sort((a,b)=>a.length-b.length).slice(generic);
+}
+
+function arcWinPackages(match,available){
+ if(!match)return [];
+ const packs=new Map();
+ for(const v of match.complete){
+  if(!v[6].some(i=>/^(?:Win the game(?: at the beginning of your next upkeep)?|Infinite (?:combat )?damage(?: to (?:all players|one opponent|most opponents|any target))?)$/i.test(match.db.features[i])))continue;
+  const pieces=v[1].map(([id,qty])=>[combo173Norm(match.db.cards[id][0]),qty]).sort(([a],[b])=>a<b?-1:a>b?1:0);
+  if(new Set(pieces.map(([key])=>key)).size!==pieces.length)continue;
+  if(!pieces.every(([key,qty])=>qty===1&&available.get(key)?.generic!=null&&!available.get(key).land))continue;
+  packs.set(JSON.stringify(pieces),pieces.map(([key])=>available.get(key)));
+ }
+ return [...packs.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).slice(0,16).map(([,cards])=>cards);
+}
+
+function arcWinForecast(z,match){
+ if(z.arcWinForecast)return z.arcWinForecast;
+ const ordered=(a,b)=>a.key<b.key?-1:a.key>b.key?1:0;
+ const colors=z.leaders.every(c=>Array.isArray(c.identity))?[...new Set(z.leaders.flatMap(c=>c.identity))].join(''):'';
+ const leaders=z.leaders.map(c=>arcWinCard(c,true,colors)).sort(ordered);
+ const rows=arc16Library(z).map(({c,n})=>({card:arcWinCard(c,false,colors),n})).sort((a,b)=>ordered(a.card,b.card));
+ const copies=rows.flatMap(({card,n})=>Array.from({length:n},()=>card));
+ const byName=new Map([...copies,...leaders].map(c=>[c.key,c]));
+ const packs=arcWinPackages(match,byName);
+ const comboKeys=new Set(packs.flat().map(c=>c.key));
+ // Oracle's ETB can resolve after Consultation or a singleton-library Pact.
+ const librarySingleton=new Set(copies.map(c=>c.key)).size===copies.length;
+ const verified=packs.filter(pack=>pack.length===2&&pack.every(c=>!c.commander)&&
+  pack.some(c=>c.key==="thassa's oracle")&&
+  pack.some(c=>c.key==='demonic consultation'||(librarySingleton&&c.key==='tainted pact')));
+ const heldKeys=new Set(verified.flat().map(c=>c.key));
+ const totalCreatures=copies.filter(c=>c.creature).length;
+ const knownCreatures=copies.filter(c=>c.creature&&c.power!==null).length;
+ const knownPower=knownCreatures+leaders.filter(c=>c.power!==null).length;
+ const sourceCopies=copies.filter(c=>c.land&&c.sources.length).length;
+ const hasRhoda=leaders.some(c=>c.key==='rhoda, geist avenger');
+ const hasMomo=leaders.some(c=>c.key==='momo, friendly flier');
+ const hasJustice=leaders.some(c=>c.key==='justice, vance astrovik');
+ const hasMJ=leaders.some(c=>c.key==='mj, rising star');
+ const keysFor=(title,key)=>new Set(arc12Snapshot(z).matches.filter(e=>e.category!=='support'&&e.title===title&&combo173Norm(e.b.name)===key).map(e=>combo173Norm(e.a.name)));
+ const tap=hasRhoda?keysFor('Tap & grow','rhoda, geist avenger'):new Set();
+ const bounce=hasJustice?keysFor('Return-to-hand payoff','justice, vance astrovik'):new Set();
+ const demand=Object.fromEntries([...'WUBRGC'].map(k=>[k,0]));
+ for(const c of [...copies,...leaders,...leaders])for(const pip of c.pips)demand[pip]++;
+ const trials=256,horizon=12;
+ const threats=Array(horizon+1).fill(0),assembled=Array(horizon+1).fill(0),routeHits=new Map();
+ const tally=(name,t)=>{const row=routeHits.get(name)||[0,0];row[0]++;row[1]+=t;routeHits.set(name,row);};
+ let seed=0x513ba90d;
+ function random(max){
+  seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+  return (seed>>>0)%max;
+ }
+ function shuffle(deck=copies.slice()){
+  for(let i=deck.length-1;i>0;i--){const j=random(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}
+  return deck;
+ }
+ if((!knownPower&&!packs.length)||sourceCopies<7||copies.length<15)
+  return z.arcWinForecast={trials:0,horizon,totalCreatures,knownCreatures,sourceCopies,median:null,packs:packs.length,routes:[]};
+
+ for(let trial=0;trial<trials;trial++){
+  let library=shuffle(),hand=library.splice(0,7);
+  const landCount=hand.filter(c=>c.land).length;
+  if(landCount<2||landCount>4){library=shuffle();hand=library.splice(0,7);}
+  const board=[],leadersWaiting=leaders.slice(),dealt=new Map();
+  let damage=0,combatTurn=0,assemblyTurn=0,verifiedTurn=0,route='';
+  for(let turn=1;turn<=horizon;turn++){
+   if(library.length)hand.push(library.shift());
+   let landIndex=-1,bestLand=-Infinity;
+   hand.forEach((c,i)=>{
+    if(!c.land||!c.sources.length)return;
+    const source=c.sources[0];
+    const score=[...source].reduce((sum,k)=>sum+(demand[k]||0)/(1+board.filter(p=>p.c.land&&p.c.sources[0]?.includes(k)).length),0)
+     +(c.tapped?0:5);
+    if(score>bestLand){landIndex=i;bestLand=score;}
+   });
+   if(landIndex>=0)board.push({c:hand.splice(landIndex,1)[0],turn,counters:0});
+   let mana=board.flatMap(p=>p.turn===turn&&p.c.tapped?[]:p.c.creature?[]:p.c.sources);
+   // Creature mana sources are used instead of attacking that turn.
+   const manaCreatures=board.filter(p=>p.c.creature&&p.c.sources.length&&(p.turn<turn||p.c.haste)&&!(p.turn===turn&&p.c.tapped));
+   mana.push(...manaCreatures.flatMap(p=>p.c.sources));
+   const find=key=>board.find(p=>p.c.key===key);
+   function checkAssembly(){
+    if(!verifiedTurn)for(const pack of verified){
+     if(!pack.every(c=>hand.some(card=>card.key===c.key)))continue;
+     if(arcWinSpend(mana,pack.flatMap(c=>c.pips),pack.reduce((sum,c)=>sum+c.generic,0))){
+      verifiedTurn=turn;
+      route=route||pack.map(c=>c.name).join(' + ');
+      assemblyTurn=assemblyTurn||turn;
+      break;
+     }
+    }
+    if(assemblyTurn)return;
+    for(const pack of packs){
+     if(!pack.every(c=>c.spell?hand.some(card=>card.key===c.key):!!find(c.key)))continue;
+     const spells=pack.filter(c=>c.spell);
+     if(arcWinSpend(mana,spells.flatMap(c=>c.pips),spells.reduce((sum,c)=>sum+c.generic,0))){
+      assemblyTurn=turn;
+      return;
+     }
+    }
+   }
+   let momoBonus=0,momoDiscountUsed=false;
+   for(let action=0;action<12;action++){
+    if(packs.length)checkAssembly();
+    let best=null;
+    const momo=hasMomo?find('momo, friendly flier'):null;
+    for(const [zone,cards] of [[hand,hand],[leadersWaiting,leadersWaiting]])for(let i=0;i<cards.length;i++){
+     const c=cards[i];
+     if(c.land||c.generic===null||heldKeys.has(c.key)||(!c.commander&&!c.creature&&!c.sources.length&&!c.draw&&!c.tutor&&!c.basicRamp&&!c.life&&!comboKeys.has(c.key)&&!tap.has(c.key)&&!bounce.has(c.key)))continue;
+     if(c.legend&&find(c.key))continue;
+     // Keep combo-only instants in hand and check the combined mana needed to cast them.
+     if(c.spell&&comboKeys.has(c.key)&&!c.draw&&!c.tutor&&!c.basicRamp&&!c.life&&!tap.has(c.key)&&!bounce.has(c.key))continue;
+     const discount=momo&&!momoDiscountUsed&&c.creature&&c.fly&&!c.lemur;
+     const rest=arcWinSpend(mana,c.pips,Math.max(0,c.generic-Number(!!discount)));
+     if(!rest)continue;
+     const value=((c.sources.length||c.basicRamp)&&turn<7?20:0)+(c.commander?18:0)+(comboKeys.has(c.key)?10:0)+
+      (c.draw||c.tutor?8:0)+(tap.has(c.key)||bounce.has(c.key)?4:0)+(c.power??0)+(c.fly?2:0);
+     if(!best||value>best.value)best={c,zone,i,rest,value,discount};
+    }
+    if(!best)break;
+    const {c,zone,i,rest,discount}=best;
+    zone.splice(i,1);mana=rest;
+    if(discount)momoDiscountUsed=true;
+    if(momo&&c.creature&&c.fly)momoBonus++;
+    if(!c.spell){
+     board.push({c,turn,counters:0});
+     if(!c.creature&&!c.tapped)mana.push(...c.sources);
+     if(c.creature&&c.haste&&!c.tapped&&c.sources.length){mana.push(...c.sources);manaCreatures.push(board.at(-1));}
+    }
+    if(c.draw)hand.push(...library.splice(0,c.draw));
+    if(c.basicRamp){
+     const index=library.findIndex(card=>card.basic&&card.sources.length);
+     if(index>=0){
+      const [land]=library.splice(index,1);
+      board.push({c:land,turn,counters:0});
+      if(!c.rampTapped)mana.push(...land.sources);
+     }
+     shuffle(library);
+    }
+    if(c.tutor){
+     const missing=comboKeys.size?[...comboKeys].find(key=>!find(key)&&!leadersWaiting.some(card=>card.key===key)&&!hand.some(card=>card.key===key)):null;
+     let index=missing?library.findIndex(card=>card.key===missing):-1;
+     if(index<0)index=library.findIndex(card=>card.land&&card.sources.length);
+     if(index>=0){hand.push(...library.splice(index,1));shuffle(library);}
+    }
+    const rhoda=hasRhoda?find('rhoda, geist avenger'):null;
+    if(rhoda&&tap.has(c.key)&&c.spell)rhoda.counters++;
+    const justice=hasJustice?find('justice, vance astrovik'):null;
+    if(justice&&(bounce.has(c.key)||c.key==='justice, vance astrovik')){
+     const target=board.find(p=>p.c!==c&&!p.c.commander&&!p.c.land&&!p.c.sources.length&&p.c.creature);
+     if(target){board.splice(board.indexOf(target),1);hand.push(target.c);justice.counters++;}
+    }
+    const mj=hasMJ?find('mj, rising star'):null;
+    if(mj&&c.life)mj.counters++;
+   }
+   if(packs.length)checkAssembly();
+   if(!combatTurn){
+    const rhoda=hasRhoda?find('rhoda, geist avenger'):null;
+    if(rhoda&&find('timin, youthful geist')&&tap.has('timin, youthful geist'))rhoda.counters++;
+    const mj=hasMJ?find('mj, rising star'):null;
+    for(const p of board){
+     if(p.c.power===null||!p.c.attacks||manaCreatures.includes(p)||(p.turn===turn&&(!p.c.haste||p.c.tapped)))continue;
+     const impact=Math.max(0,p.c.power+p.counters+(p.c.key==='momo, friendly flier'?momoBonus:0));
+     damage+=impact;
+     if(p.c.commander)dealt.set(p.c.key,(dealt.get(p.c.key)||0)+impact);
+     if(impact&&p.c.lifelink&&mj)mj.pendingLife=(mj.pendingLife||0)+1;
+    }
+    if(mj?.pendingLife){mj.counters+=mj.pendingLife;mj.pendingLife=0;}
+    const lethalLeader=leaders.find(c=>(dealt.get(c.key)||0)>=21);
+    if(lethalLeader||damage>=40){combatTurn=turn;route=route||(lethalLeader?lethalLeader.name+' commander damage':'Creature combat damage');}
+   }
+   if((combatTurn||verifiedTurn)&&(!packs.length||assemblyTurn))break;
+  }
+  const threatTurn=Math.min(combatTurn||Infinity,verifiedTurn||Infinity);
+  if(route)tally(route,threatTurn);
+  for(let t=threatTurn;t<=horizon;t++)threats[t]++;
+  if(assemblyTurn)for(let t=assemblyTurn;t<=horizon;t++)assembled[t]++;
+ }
+ const median=Array.from({length:horizon},(_,i)=>i+1).find(t=>threats[t]>=trials/2)??null;
+ const routes=[...routeHits].sort(([,a],[,b])=>b[0]-a[0]||a[1]-b[1]).slice(0,3).map(([name,[hits]])=>({name,hits}));
+ return z.arcWinForecast={trials,horizon,threats,assembled,median,totalCreatures,knownCreatures,sourceCopies,packs:packs.length,routes};
+}
+
+function arcWinForecastHTML(result){
+ if(!result)return '';
+ const percent=n=>Math.round(100*n/result.trials)+'%';
+ const coverage=result.knownCreatures+' of '+result.totalCreatures+' noncommander creature copies have numeric power. '+result.sourceCopies+' land copies have recognized mana.';
+ return '<section class="arc124Summary"><h4>Estimated win threat</h4>'+
+  (result.trials?'<p><b>'+(result.median?'Turn '+result.median+' median win threat':'Modeled win threat stays below 50% through turn '+result.horizon)+'</b></p>'+
+   '<p>'+[5,7,9].map(t=>'Turn '+t+' · '+percent(result.threats[t])).join(' | ')+'</p>'+
+   (result.routes.length?'<p>Most frequent route · '+esc(result.routes[0].name)+'</p>':'')+
+   (result.packs?'<p>Documented finishing packages · '+[5,7,9].map(t=>'Turn '+t+' '+percent(result.assembled[t])).join(' | ')+'. Assembly is tracked separately. Only supported finish sequences contribute to the win-threat percentage.</p>':'')+
+   '<p class="muted">'+result.trials+' repeatable trials. Combat is against one 40-life opponent without blockers or removal. Rhoda assumes one eligible Timin tap per round. Trials use a simplified casting order and one free mulligan for poor land counts.</p>':
+   '<p>More recognized mana or finish data is needed for a timing estimate.</p>')+
+  '<p class="muted">'+esc(coverage)+' Unmodeled card effects do not contribute to the forecast.</p></section>';
+}
+
 function arcCommanderPlay(z){
  const leaders=new Set(z.leaders.map(c=>c.name));
  const direct=arc12Snapshot(z).matches.filter(e=>e.category!=='support'&&leaders.has(e.b.name));
@@ -3279,6 +3548,7 @@ const arcSharedPrimer=arc124PrimerIntegrate;
 arc124PrimerIntegrate=function(body,z,guidance){
  body.querySelector('.arcCommanderPlay')?.remove();
  body.querySelector('.arcPrimerComboRoutes')?.remove();
+ body.querySelector('.arcPrimerThreat')?.remove();
  arcSharedPrimer(body,z,guidance);
  const commander=arcCommanderPlay(z);
  if(commander){
@@ -3291,6 +3561,14 @@ arc124PrimerIntegrate=function(body,z,guidance){
   section.append(arc121Heading('How your commander engine works'),cards,arc12P(steps));
   const strategy=body.querySelector('.primer175Stage');
   if(strategy)strategy.before(section);else body.prepend(section);
+ }
+ const forecast=bracketEstimate(z.deck151,z).forecast;
+ if(forecast){
+  const clock=document.createElement('div');
+  clock.className='arcPrimerThreat';
+  clock.innerHTML=arcWinForecastHTML(forecast);
+  const engine=body.querySelector('.arcCommanderPlay');
+  if(engine)engine.after(clock);else body.prepend(clock);
  }
  const combos=arcDeckCombos(z);
  const details=arc12P(combos
@@ -3367,7 +3645,7 @@ async function arc6311Enter(id,force=false){
  try{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   if(!alive())return;
-  progress.textContent='Preparing synergies and documented combos…';
+  progress.textContent='Preparing synergies, combos and win timing…';
   try{await combo176Index();}catch{/* The score remains provisional until a retry succeeds. */}
   if(!alive())return;
   const z=arc6311Baseline(d,force);
