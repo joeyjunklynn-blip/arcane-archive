@@ -112,7 +112,7 @@ function arc1749UnitHTML(u){return '<article class="arc1749Unit"><b>'+esc(u.kind
 function arc1749CardHTML(c,a){return (a.missing?'<p>Some rules text is unavailable. Refresh saved card data.</p>':'')+(a.blank?'<p>No explicit Oracle ability text saved. '+(a.implicitBasic?'Basic land types can confer intrinsic mana abilities.':'This may be a card with no rules text.')+'</p>':'')+(a.keywords.length?'<p><b>Saved keywords:</b> '+esc(a.keywords.join(' · '))+'</p>':'')+a.units.map(arc1749UnitHTML).join('')}
 function arc1749AuditHTML(d,z){const all=arc1749Deck(d,z),distinct=new Set(all.filter(x=>x.c.rules).map(x=>x.c.name)).size,known=all.filter(x=>!x.analysis.missing),units=all.reduce((n,x)=>n+x.analysis.units.length,0),unresolved=all.reduce((n,x)=>n+x.analysis.unresolved,0);return '<details class="ux13Section arc1749Audit"><summary>Ability inventory · '+known.length+'/'+all.length+' card entries inspected</summary><p><b>'+units+'</b> rules-text paragraphs inventoried · <b>'+unresolved+'</b> with unresolved structure or no detected mechanic signal.</p><p class="muted">Distinct cards with explicit rules text: '+distinct+'. The current specific matcher considers '+(distinct*(distinct-1))+' possible directional pairings among these cards; not every possible interaction is supported. Every assigned entry and any separately configured commander is inspected with the same rules. A paragraph can contain multiple abilities; pattern signals are not proof of complete comprehension or a valid combo. This inventory does not change your deck score.</p><div class="arc1749List">'+all.map(({c,n,assigned,analysis:a},i)=>'<details class="ux13Section arc1749Card" data-audit1749="'+i+'"><summary>'+esc(c.name)+' · '+(a.missing?'Incomplete text':a.units.length+' text sections')+(assigned?' · ×'+n:' · configured commander')+'</summary><div class="arc1749Lazy"></div></details>').join('')+'</div></details>'}
 function arc1749Bind(root,d,z){const audit=root.querySelector('.arc1749Audit');if(!audit)return;const all=arc1749Deck(d,z);audit.querySelectorAll('[data-audit1749]').forEach(q=>q.addEventListener('toggle',()=>{if(!q.open||q.dataset.loaded)return;const x=all[Number(q.dataset.audit1749)];if(!x)return;q.dataset.loaded='1';q.querySelector('.arc1749Lazy').innerHTML='<div class="interaction177Cards">'+interaction178Card(x.c)+'</div>'+arc1749CardHTML(x.c,x.analysis);interaction177Bind(q,d)}))}
-</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.0 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
+</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.5 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;try{state=JSON.parse(localStorage.getItem('arcane-v1'))||state}catch(e){}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function arc15Language(){return ['Guided','Standard','Advanced'].includes(state.communication15)?state.communication15:'Standard'}
 function arc15Record(d,c,from,to){if(!d||!c||from===to)return;const all=d.physical15||(d.physical15=[]);all.push({id:uid(),cardId:c.id,sid:c.sid,name:c.name,set:c.set,num:c.num,finish:c.finish,condition:c.condition,img:c.img,from,to,status:'pending',date:new Date().toISOString()});}
@@ -249,7 +249,12 @@ function roleGap106(z){const labels={lands:'Lands',ramp:'Ramp',draw:'Card draw',
 function deckStatsBase15(d,extra=null,cut=null){let cards=state.cards.filter(c=>c.assign?.[d.id]),leaders=[d.leaders?.primary||cards.find(c=>c.id===d.commander),d.leaders?.secondary].filter(Boolean),rows=cards.map(c=>({c,n:c.assign[d.id]-(cut===c?1:0)})).filter(x=>x.n>0);if(extra)rows.push({c:extra,n:1});let total=rows.reduce((a,x)=>a+x.n,0),known=cards.filter(c=>c.metaReady),counts={lands:0,ramp:0,draw:0,interaction:0,protection:0,creatures:0,tap:0,evasion:0,recovery:0},curve=[0,0,0,0,0,0,0],sum=0,spells=0,unknown=0,synergy=0;let lr=leaders.map(c=>c.rules||'').join(' ').toLowerCase(),tap=/becomes? tapped|whenever .*tap|you tap/.test(lr),themes=['token','counter','artifact','enchantment','graveyard','sacrifice','landfall','equip','ally','spirit','angel','dragon','treasure','flying','lifelink'];let lt=themes.filter(t=>lr.includes(t)||((d.primary15||'')+' '+(d.secondary15||'')).toLowerCase().includes(t));for(let {c,n} of rows){let r=roles(c);for(let k in counts)if(r[k])counts[k]+=n;if(!r.lands){if(c.mv==null)unknown+=n;else{curve[Math.min(6,Math.floor(c.mv))]+=n;sum+=c.mv*n;spells+=n}}if((tap&&r.tap)||lt.some(t=>((c.rules||'')+' '+(c.type||'')).toLowerCase().includes(t)))synergy+=n}let cmd=d.format==='Commander',target=cmd?100:Math.max(60,Number(d.target152)||60),adaptive106=adaptiveRole106(d,rows,leaders,spells?sum/spells:null,unknown),goals=adaptive106.goals,coverage=Object.keys(goals).reduce((a,k)=>a+Math.min(1,counts[k]/goals[k]),0)/5,landFit=Math.max(0,1-Math.abs(counts.lands-goals.lands)/goals.lands),avg=spells?sum/spells:null,curveFit=spells?Math.min(1,(curve[0]+curve[1]+curve[2])/Math.max(1,spells*.35)):0,synFit=leaders.length?Math.min(1,synergy/(cmd?20:12)):0.5,score=Math.round(100*(.55*coverage+.15*landFit+.15*curveFit+.15*synFit));let top=themes.map(t=>({t,n:rows.reduce((a,{c,n})=>a+(((c.rules||'')+' '+(c.type||'')).toLowerCase().includes(t)?n:0),0)+(lt.includes(t)?5:0)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,4);if(tap)top.unshift({t:'tap',n:counts.tap});return {cards,known,total,counts,curve,avg,unknown,synergy,tap,leaders,top,score,goals,target,rows,roleWhy106:adaptive106.why}}
 function renderIntel(){opt145Render();let d=state.decks.find(x=>x.id===active),el=$('deckIntel'),p=$('suggestionPanel');el.hidden=p.hidden=!d;if(!d){p.open=false;return}let z=deckStats(d),c=z.counts,prev=el.querySelector('details')?.open,fmt=d.format.toLowerCase(),bad=z.cards.filter(x=>x.legalities?.[fmt]&&!['legal','restricted'].includes(x.legalities[fmt])),missing=z.cards.filter(x=>!x.legalities?.[fmt]),colors=[...new Set(z.leaders.flatMap(x=>x.identity||[]))],off=d.format==='Commander'&&z.leaders.length?z.cards.filter(x=>(x.identity||[]).some(k=>!colors.includes(k))):[],copies=[...new Set(z.cards.map(x=>x.name))].filter(n=>{let a=z.cards.filter(x=>x.name===n);return a.reduce((v,x)=>v+x.assign[d.id],0)>copyLimit(a[0],d)}),gap=Object.keys(z.goals).filter(k=>c[k]<z.goals[k]),strong=Object.keys(z.goals).filter(k=>c[k]>=z.goals[k]);el.innerHTML=`<details class=analysis ${prev?'open':''}><summary>✦ Deck intelligence · ${z.total} cards</summary><h2 class=score098>${z.total?`${z.score}<span> / 100</span>`:'Not scored'}</h2><p class=muted>Heuristic construction score, not win probability. ${z.unknown} nonland copies lack mana values. ${z.total}/${z.target} cards assigned.</p><h3 class="specSection102">Deck Overview</h3><p><strong class="specLabel102">Format:</strong> ${esc(d.format)}</p><p><strong class="specLabel102">Color Identity:</strong> ${esc(manaName135(d))}</p><p><strong class="specLabel102">Commanders:</strong> ${esc(z.leaders.map(x=>x.name).join(' + ')||'Not selected')}</p><p><strong class="specLabel102">Companion:</strong> ${esc(d.leaders?.companion?.name||'None')}</p><h3 class="specSection102">Construction &amp; role coverage</h3><p><strong class="specLabel102">Strengths:</strong> ${esc(strong.join(', ')||'Developing')}</p><p><strong class="specLabel102">Gaps:</strong> ${esc(gap.join(', ')||'Core targets met')}. ${c.recovery<3?'Limited detected graveyard recursion.':''}</p>${Object.keys(z.goals).map(k=>`<p class="metric131"><span class="metricRow131"><span><strong class="specLabel102">${esc(k[0].toUpperCase()+k.slice(1))}:</strong> ${c[k]} / ${z.goals[k]} ${roleInfoButton106(k)}</span><button class="gap113" onclick="gap166('${k}')">Explain &amp; find cards</button></span><progress style="width:100%;accent-color:${c[k]>=z.goals[k]?'#79bb92':c[k]>=z.goals[k]*.75?'#d7ad65':'#df7777'}" max="${z.goals[k]}" value="${c[k]}"></progress></p>`).join('')}<p><strong class="specLabel102">Format Warnings:</strong> ${esc([...bad.map(x=>x.name+' ('+x.legalities[fmt]+')'),...off.map(x=>x.name+' (color identity)'),...copies.map(x=>x+' (copy limit)')].join(', ')||'None detected')} · ${missing.length} entries with unknown legality.</p>${d.format==='Commander'?bracketPanel(d,z):''}<button onclick="hydrate(true)">Refresh card data</button></details>`;if(p.open)recommend()}
 function directBase15(c,z){if(!c)return 0;let r=(c.rules||'').toLowerCase();if(z.tap){if(/tap (?:an? |any number of |up to |two |three )?(?:other )?untapped|convoke|crew|saddle/.test(r))return 9;if(/untap .*creature|untap all|becomes? tapped/.test(r))return 6;if(/\{t\}/.test(r)&&!/Land/.test(c.type||''))return 3;}return z.top.filter(t=>t.t!=='tap'&&r.includes(t.t)).length*2}function reason144(c,z){let n=directBase15(c,z),r=(c.rules||'').toLowerCase();if(z.tap&&/destroy all tapped creatures/.test(r))return 'Tap payoff: destroys tapped creatures, including your own';if(z.tap&&/indestructible|hexproof|protection from/.test(r))return 'Protection: may preserve key creatures; does not itself enable tapping';if(z.tap&&n>=9)return 'Direct synergy: can tap creatures to enable commander triggers; check targeting and costs';if(z.tap&&n>=6)return 'Complementary tap engine: untap or tapped-trigger effects can support repeated activations';if(z.tap&&n===3)return 'Potential self-tap enabler; check summoning sickness and commander trigger conditions';return n?'Shared strategy: '+z.top.filter(t=>r.includes(t.t)).map(t=>t.t).join(', '):null}
-async function recommend(){const d=state.decks.find(x=>x.id===active),el=$('suggestionBody'),run=++recRun;if(!d||!el)return;const z=deckStats(d),slots=z.target-z.total;el.replaceChildren(arc12P(z.total+'/'+z.target+' cards · '+Math.max(0,slots)+' available '+(slots===1?'slot':'slots')));if(slots<=0){el.append(arc12P('Review replacements in Workshop.'));return;}const controls=document.createElement('div');controls.className='arc16Filters';const sort=document.createElement('select');for(const [value,label] of [['utility','Projected utility'],['name','Name'],['mv','Mana value']])sort.add(new Option(label,value));const status=arc12P('Evaluating collection and online alternatives…'),list=document.createElement('div');list.className='arc124Candidates';let source='all',online=[],owned=[],done=false,success=0,queries=[],limit=5;const buttons=['all','owned','buy'].map((k,i)=>{const b=document.createElement('button');b.textContent=['All','Owned','To buy'][i];b.onclick=()=>{source=k;limit=5;paint();};controls.append(b);return b;});el.append(controls,sort,status,list);sort.onchange=()=>{limit=5;paint();};const legal=c=>arc124Legal(c,z,d),evaluate=a=>a.filter(legal).map(c=>({c,p:arc124SharedRank(c,z)})).sort((a,b)=>b.p-a.p).slice(0,30).map(({c})=>{const v=deckStats(d,c),u=arc125Utility(null,c,z,v),delta=arc12Delta(null,c,z,v);return {c,u,delta};});function paint(){if(run!==recRun||active!==d.id)return;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(source===['all','owned','buy'][i])));list.replaceChildren();status.textContent=(source==='owned'?'Collection-only ranking':!done?'Online discovery in progress · '+success+'/'+queries.length+' successful':success===queries.length?'Search complete · evaluated shortlist':'Partial discovery · no overall recommendation');if(!done&&source!=='owned')return;const rows=(source==='owned'?owned:source==='buy'?online:[...owned,...online]).slice().sort((a,b)=>sort.value==='name'?a.c.name.localeCompare(b.c.name):sort.value==='mv'?(a.c.mv??999)-(b.c.mv??999):b.u.total-a.u.total);for(const x of rows.slice(0,limit)){const {c,u,delta}=x,r=document.createElement('article');r.className='arc124Candidate arc16Addition';r.innerHTML='<div>'+imageOriginal153(c)+'</div><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.id?'Available in collection':'Not owned')+' · '+esc(c.manaCost||'')+' · MV '+(c.mv??'?')+'</small><p>'+arc125UtilityHTML(u)+'</p><p>'+esc([...delta.added.slice(0,1).map(g=>'Adds '+arc12GroupName(g)),...delta.increased.slice(0,1).map(g=>'Supports '+arc12GroupName(g)),...delta.introduced.slice(0,1).map(g=>'Potential conflict: '+arc12ConflictKey(g))].join(' · ')||arc124AdditionNote(c,z))+'</p></div>';const actions=r.lastElementChild,why=document.createElement('button');why.textContent='Deck impact';why.onclick=()=>{const p=document.createElement('div');p.append(arc12P('Add one copy · baseline: no addition'),arc12P('Projected utility '+arc125UtilityText(u.total)));for(const part of u.parts.filter(x=>x.n))p.append(arc12P(part.label+': '+arc125UtilityText(part.n)));p.append(arc12P('Weighted heuristic, not win probability.'));arc124Popup(p,c.name);};actions.append(why);if(c.id){const b=document.createElement('button');b.textContent='Assign copies';b.onclick=()=>detail(c.id);actions.append(b);}else if(c.uri){const a=document.createElement('a');a.href=c.uri;a.target='_blank';a.rel='noopener';a.textContent='View card';actions.append(a);}for(const im of r.querySelectorAll('img:not([src*="card-symbols"])')){im.loading='lazy';im.decoding='async';}list.append(r);}if(rows.length){const more=arc162More(Math.min(limit,rows.length),rows.length,()=>{const n=list.querySelectorAll('.arc16Addition').length;limit+=5;paint();list.querySelectorAll('.arc16Addition')[n]?.scrollIntoView({block:'nearest'});});list.append(more);}if(!rows.length)list.append(arc12P('No verified eligible candidates.'));if(done&&success!==queries.length){const b=document.createElement('button');b.textContent='Retry discovery';b.onclick=()=>recommend();list.append(b);}}const colors=[...new Set(z.leaders.flatMap(x=>x.identity||[]))],base='game:paper legal:'+d.format.toLowerCase()+' '+(d.format==='Commander'?(colors.length?'id<='+colors.join(''):'id:c'):'');queries=[...new Set([...interaction1710Terms(z),'o:draw','o:destroy','o:"add"'])].slice(0,8);owned=evaluate(state.cards.filter(c=>arc637Free(c,d)));paint();let pool=[];for(const term of queries){if(run!==recRun||active!==d.id)return;try{const r=await arc128Fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(base+' '+term));if(r.ok){pool.push(...((await r.json()).data||[]));success++;}else if(r.status===404)success++;}catch{}if(source!=='owned')paint();await new Promise(r=>setTimeout(r,140));}if(run!==recRun||active!==d.id)return;const names=new Set(state.cards.filter(c=>arc637Free(c,d)).map(c=>c.name));online=evaluate([...new Map(pool.map(c=>[c.name,c])).values()].filter(c=>!names.has(c.name)).map(c=>({...normal(c),id:null,uri:c.scryfall_uri,referencePrice:c.prices?.usd??null})));done=true;paint();}
+async function recommend(){const d=state.decks.find(x=>x.id===active),el=$('suggestionBody'),run=++recRun;if(!d||!el)return;const z=deckStats(d),slots=z.target-z.total;el.replaceChildren(arc12P(z.total+'/'+z.target+' cards · '+Math.max(0,slots)+' available '+(slots===1?'slot':'slots')));if(slots<=0){el.append(arc12P('Review replacements in Workshop.'));return;}const controls=document.createElement('div');controls.className='arc16Filters';const sort=document.createElement('select');for(const [value,label] of [['utility','Projected utility'],['name','Name'],['mv','Mana value']])sort.add(new Option(label,value));const status=arc12P('Evaluating collection and online alternatives…'),list=document.createElement('div');list.className='arc124Candidates';let source='all',online=[],owned=[],done=false,success=0,queries=[],limit=5;const buttons=['all','owned','buy'].map((k,i)=>{const b=document.createElement('button');b.textContent=['All','Owned','To buy'][i];b.onclick=()=>{source=k;limit=5;paint();};controls.append(b);return b;});el.append(controls,sort,status,list);sort.onchange=()=>{limit=5;paint();};const legal=c=>arc124Legal(c,z,d),evaluate=a=>a.filter(legal).map(c=>({c,p:arc124SharedRank(c,z)})).sort((a,b)=>b.p-a.p).slice(0,30).map(({c})=>{const v=deckStats(d,c),u=arc125Utility(null,c,z,v),delta=arc12Delta(null,c,z,v);return {c,u,delta};});function paint(){if(run!==recRun||active!==d.id)return;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(source===['all','owned','buy'][i])));list.replaceChildren();status.textContent=(source==='owned'?'Collection-only ranking':!done?'Online discovery in progress · '+success+'/'+queries.length+' successful':success===queries.length?'Search complete · evaluated shortlist':'Partial discovery · no overall recommendation');if(!done&&source!=='owned')return;const rows=(source==='owned'?owned:source==='buy'?online:[...owned,...online]).slice().sort((a,b)=>sort.value==='name'?a.c.name.localeCompare(b.c.name):sort.value==='mv'?(a.c.mv??999)-(b.c.mv??999):b.u.total-a.u.total);for(const x of rows.slice(0,limit)){const {c,u,delta}=x,r=document.createElement('article');r.className='arc124Candidate arc16Addition';r.innerHTML='<div>'+imageOriginal153(c)+'</div><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.id?'Available in collection':'Not owned')+' · '+esc(c.manaCost||'')+' · MV '+(c.mv??'?')+'</small><p>'+arc125UtilityHTML(u)+'</p><p>'+esc([...delta.added.slice(0,1).map(g=>'Adds '+arc12GroupName(g)),...delta.increased.slice(0,1).map(g=>'Supports '+arc12GroupName(g)),...delta.introduced.slice(0,1).map(g=>'Potential conflict: '+arc12ConflictKey(g))].join(' · ')||arc124AdditionNote(c,z))+'</p></div>';const actions=r.lastElementChild,why=document.createElement('button');why.textContent='Deck impact';why.onclick=()=>{const p=document.createElement('div');p.append(arc12P('Add one copy · baseline: no addition'),arc12P('Projected utility '+arc125UtilityText(u.total)));for(const part of u.parts.filter(x=>x.n))p.append(arc12P(part.label+': '+arc125UtilityText(part.n)));p.append(arc12P('Weighted heuristic, not win probability.'));arc124Popup(p,c.name);};actions.append(why);if(c.id){const b=document.createElement('button');b.textContent='Assign copies';b.onclick=()=>detail(c.id);actions.append(b);}else{
+ const shop=arc622Button('Add to Shopping List');
+ arcBindShoppingButton(shop,d,{outId:null,inId:null,sid:c.sid||null,name:c.name,img:c.img,uri:c.uri||null});
+ actions.append(shop);
+ if(c.uri){const a=document.createElement('a');a.href=c.uri;a.target='_blank';a.rel='noopener';a.textContent='View card';actions.append(a);}
+}for(const im of r.querySelectorAll('img:not([src*="card-symbols"])')){im.loading='lazy';im.decoding='async';}list.append(r);}if(rows.length){const more=arc162More(Math.min(limit,rows.length),rows.length,()=>{const n=list.querySelectorAll('.arc16Addition').length;limit+=5;paint();list.querySelectorAll('.arc16Addition')[n]?.scrollIntoView({block:'nearest'});});list.append(more);}if(!rows.length)list.append(arc12P('No verified eligible candidates.'));if(done&&success!==queries.length){const b=document.createElement('button');b.textContent='Retry discovery';b.onclick=()=>recommend();list.append(b);}}const colors=[...new Set(z.leaders.flatMap(x=>x.identity||[]))],base='game:paper legal:'+d.format.toLowerCase()+' '+(d.format==='Commander'?(colors.length?'id<='+colors.join(''):'id:c'):'');queries=[...new Set([...interaction1710Terms(z),'o:draw','o:destroy','o:"add"'])].slice(0,8);owned=evaluate(state.cards.filter(c=>arc637Free(c,d)));paint();let pool=[];for(const term of queries){if(run!==recRun||active!==d.id)return;try{const r=await arc128Fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(base+' '+term));if(r.ok){pool.push(...((await r.json()).data||[]));success++;}else if(r.status===404)success++;}catch{}if(source!=='owned')paint();await new Promise(r=>setTimeout(r,140));}if(run!==recRun||active!==d.id)return;const names=new Set(state.cards.filter(c=>arc637Free(c,d)).map(c=>c.name));online=evaluate([...new Map(pool.map(c=>[c.name,c])).values()].filter(c=>!names.has(c.name)).map(c=>({...normal(c),id:null,uri:c.scryfall_uri,referencePrice:c.prices?.usd??null})));done=true;paint();}
 function target152(v){let d=state.decks.find(x=>x.id===active);if(d){d.target152=Math.max(60,Math.floor(Number(v)||60));save()}}
 
 
@@ -277,7 +282,9 @@ function arcWorkshopLegal170(c,z,d,out){
  }
  return z.cards.filter(x=>x.name===c.name).reduce((n,x)=>n+x.assign[d.id],0)<copyLimit(c,d);
 }
-async function opt145Options(id,host){let d=state.decks.find(x=>x.id===active),out=state.cards.find(x=>x.id===id),el=host.querySelector('.optResults');if(!d||!out||!el||el.dataset.loaded)return;el.dataset.loaded='1';let z=deckStats(d),legal=c=>arcWorkshopLegal170(c,z,d,out),rank=pool=>pool.filter(legal).map(c=>({c,p:direct144(c,z)+interaction1710Evaluate(c,z,out).score+Math.max(0,(out.mv??0)-(c.mv??0))+Object.keys(z.goals).filter(k=>roles(c)[k]&&z.counts[k]<z.goals[k]).length*3})).sort((a,b)=>b.p-a.p).slice(0,60).map(({c})=>{let v=deckStats(d,c,out),delta=v.score-z.score,sy=direct144(c,z)-direct144(out,z),cheaper=(out.mv??0)-(c.mv??0),gain=Object.keys(z.goals).filter(k=>v.counts[k]>z.counts[k]&&z.counts[k]<z.goals[k]),loss=Object.keys(z.goals).filter(k=>v.counts[k]<z.counts[k]&&v.counts[k]<z.goals[k]);const ev=interaction1710Evaluate(c,z,out);arc124ProjectedSnapshot(z,v,c,ev);return {c,v,delta,sy,cheaper,gain,loss,coreBounce:ev.coreBounce,rank:arc125Utility(out,c,z,v).total}}).sort((a,b)=>b.rank-a.rank),tile=({c,v,delta,sy,cheaper,gain,loss})=>`<div class=optCompare>${swapPair111(out,c,z,v)}<p><b>What it contributes:</b> ${esc(opt146Purpose(c,z))}</p><details class=arc124Optional><summary>More analysis</summary>${interaction1710Evidence(c,z,out)}${impact112(out,c,z,v)}${opt146Trade(out,c)}${swapText15(out,c,z,v)}</details><p>Mana value ${out.mv??'?'} → ${c.mv??'?'}</p><p>Score ${z.score} → ${v.score} (${delta>=0?'+':''}${delta})</p><p class=muted>${esc([reason144(c,z),cheaper>0?'Lower mana investment':cheaper<0?'Higher mana investment':null,sy<0?'May lose commander synergy':null,gain.length?'Improves '+gain.join(', '):null,loss.length?'Tradeoff: less '+loss.join(', '):null].filter(Boolean).join(' · ')||'Comparable detected roles')}</p>${d.format==='Commander'?`<p>Bracket ${bracketEstimate(d,z).estimate} → ${bracketEstimate(d,v).estimate}</p>`:''}${c.id&&swap147Valid(d,c,out)?`<button class=primary onclick="autoSwap143('${d.id}','${c.id}','${out.id}')">Approve Swap</button>`:c.id?'<p>No available copy. Acquire or explicitly free a copy before approving a swap.</p><a href="https://scryfall.com/search?q='+encodeURIComponent('!'+JSON.stringify(c.name))+'" target="_blank" rel="noopener">Find another printing or purchase option</a>':`<a href="${esc(c.uri)}" target="_blank" rel="noopener">View card &amp; purchase options</a>`}</div>`,section=(a)=>a.length?'<p class=arc124Limit>Showing '+Math.min(60,a.length)+' of '+a.length+' deeply evaluated candidates in this search.</p>'+a.slice(0,60).map((x,i)=>arc124Candidate(x,tile,i,out,z)).join(''):'<p>No verified alternatives found.</p>';el.dataset.search128='pending';let owned=rank(state.cards.filter(c=>c.metaReady&&arc637Free(c,d)));el.innerHTML=`<div class=arc124Browser><p class=arc125Coverage>Keep current card: 0 utility change. Rankings compare shortlisted eligible cards, not the entire Magic catalog.</p><div class=arc124Filters><button type=button data-source=all>All</button><button type=button data-source=owned>Owned &amp; Available</button><button type=button data-source=assigned>Assigned Elsewhere</button><button type=button data-source=buy>To Buy</button><select aria-label="Sort alternatives" class=arc124Sort><option value=rank>Maximum overall utility</option><option value=safe>Prioritize no deck losses</option><option value=mv>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=price>Price: low to high</option><option value=pricedown>Price: high to low</option><option value=name>Name: A–Z</option><option value=namedown>Name: Z–A</option><option value=date>Release date: oldest first</option><option value=datedown>Release date: newest first</option></select></div><section data-pool=owned><h3>Owned cards</h3><div class=arc124Candidates>${section(owned)}</div></section><section data-pool=buy><h3>Discover alternatives</h3><div class=arc124Candidates data-discover>Loading…</div></section></div>`;arc124BindBrowser(el,d,out);arc125Merge(el);arc637AssignedPanel(el,d,out,z,legal);let terms=[...interaction1710Terms(z),...z.top.map(t=>'o:'+JSON.stringify(t.t)),...(z.tap?['o:"tap an untapped"','o:"untap"','o:"convoke"']:[]),...Object.keys(z.goals).filter(k=>z.counts[k]<z.goals[k]||roles(out)[k]).map(k=>({lands:'t:land',draw:'o:draw',ramp:'o:"add"',interaction:'o:destroy',protection:'o:indestructible'}[k]))].filter(Boolean),base='game:paper legal:'+fmt+' '+(d.format==='Commander'&&z.leaders.length?(colors.length?'id<='+colors.join(''):'id:c'):'');let pool=[],successful=0,attempted=0,pageFailures=0;const searchTerms=[...new Set([...terms,'o:draw','o:counter','o:return','o:exile','o:protect','o:hexproof','o:indestructible','o:destroy','o:untap','t:artifact'])].slice(0,18);for(let term of searchTerms){if(!host.isConnected||active!==d.id)return;try{let res=await arc128Fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(base+' '+term));if(res.ok){successful++;let page=await res.json();pool.push(...(page.data||[]));if(page.has_more&&page.next_page&&pool.length<2500){await new Promise(r=>setTimeout(r,130));let next=await arc128Fetch(page.next_page);if(next.ok)pool.push(...((await next.json()).data||[]));else pageFailures++;}}else if(res.status===404)successful++}catch{pageFailures++}attempted++;arc126Progress(el,`Online search ${attempted}/${searchTerms.length} · ${successful} successful · ranking provisional`);await new Promise(r=>setTimeout(r,130))}if(!host.isConnected||active!==d.id)return;let names=new Set(state.cards.filter(c=>arc637Free(c,d)).map(c=>c.name)),a=rank([...new Map(pool.map(c=>[c.name,c])).values()].filter(c=>!names.has(c.name)).map(c=>({...normal(c),id:null,uri:c.scryfall_uri,referencePrice:c.prices?.usd??null})));el.querySelector('[data-discover]').innerHTML=successful?section(a):'<p>Online discovery unavailable. Owned results are still available.</p><button type=button class=arc124Retry>Retry online discovery</button>';el.querySelector('.arc124Retry')?.addEventListener('click',()=>{delete el.dataset.loaded;opt145Options(id,host)});arc124BindBrowser(el,d,out);const coverage=el.querySelector('.arc125Coverage');if(coverage)coverage.textContent='Keep current card: 0 utility change. '+owned.length+' owned and '+a.length+' online candidates deeply evaluated; '+new Set(pool.map(c=>c.name)).size+' unique online cards retrieved across '+successful+' completed search terms. Bounded search, not exhaustive.';el.dataset.search128=successful===searchTerms.length&&!pageFailures?'complete':'partial';arc126Progress(el,el.dataset.search128==='complete'?'Search complete · evaluated shortlist':successful?'Partial search · some requested results unavailable':'Online discovery unavailable · owned results only',el.dataset.search128!=='complete'?()=>{delete el.dataset.loaded;opt145Options(id,host)}:null);arc125Merge(el)}
+async function opt145Options(id,host){let d=state.decks.find(x=>x.id===active),out=state.cards.find(x=>x.id===id),el=host.querySelector('.optResults');if(!d||!out||!el||el.dataset.loaded)return;el.dataset.loaded='1';let z=deckStats(d),legal=c=>arcWorkshopLegal170(c,z,d,out),rank=(pool,limit=Infinity)=>pool.filter(legal).map(c=>({c,p:direct144(c,z)+interaction1710Evaluate(c,z,out).score+Math.max(0,(out.mv??0)-(c.mv??0))+Object.keys(z.goals).filter(k=>roles(c)[k]&&z.counts[k]<z.goals[k]).length*3+arcComboCandidatePriority(c,z)})).sort((a,b)=>b.p-a.p).slice(0,limit).map(({c})=>{let v=deckStats(d,c,out),sy=direct144(c,z)-direct144(out,z),cheaper=(out.mv??0)-(c.mv??0),gain=Object.keys(z.goals).filter(k=>v.counts[k]>z.counts[k]&&z.counts[k]<z.goals[k]),loss=Object.keys(z.goals).filter(k=>v.counts[k]<z.counts[k]&&v.counts[k]<z.goals[k]);const ev=interaction1710Evaluate(c,z,out);arc124ProjectedSnapshot(z,v,c,ev);arcApplyDeckScore(v);return {c,v,delta:v.score-z.score,sy,cheaper,gain,loss,coreBounce:ev.coreBounce,rank:arc125Utility(out,c,z,v).total}}).sort((a,b)=>b.rank-a.rank),tile=({c,v,delta,sy,cheaper,gain,loss})=>`<div class=optCompare>${swapPair111(out,c,z,v)}<p><b>What it contributes:</b> ${esc(opt146Purpose(c,z))}</p><details class=arc124Optional><summary>More analysis</summary>${interaction1710Evidence(c,z,out)}${impact112(out,c,z,v)}${opt146Trade(out,c)}${swapText15(out,c,z,v)}</details><p>Mana value ${out.mv??'?'} → ${c.mv??'?'}</p><p>Score ${z.score} → ${v.score} (${delta>=0?'+':''}${delta})</p><p class=muted>${esc([reason144(c,z),cheaper>0?'Lower mana investment':cheaper<0?'Higher mana investment':null,sy<0?'May lose commander synergy':null,gain.length?'Improves '+gain.join(', '):null,loss.length?'Tradeoff: less '+loss.join(', '):null].filter(Boolean).join(' · ')||'Comparable detected roles')}</p>${d.format==='Commander'?`<p>Bracket ${bracketEstimate(d,z).estimate} → ${bracketEstimate(d,v).estimate}</p>`:''}${c.id&&swap147Valid(d,c,out)?`<button class=primary onclick="autoSwap143('${d.id}','${c.id}','${out.id}')">Approve Swap</button>`:c.id?'<p>No available copy. Acquire or explicitly free a copy before approving a swap.</p><a href="https://scryfall.com/search?q='+encodeURIComponent('!'+JSON.stringify(c.name))+'" target="_blank" rel="noopener">Find another printing or purchase option</a>':`<a href="${esc(c.uri)}" target="_blank" rel="noopener">View card &amp; purchase options</a>`}</div>`,section=(a)=>a.length?'<p class=arc124Limit>Showing '+Math.min(60,a.length)+' of '+a.length+' deeply evaluated candidates in this search.</p>'+a.slice(0,60).map((x,i)=>arc124Candidate(x,tile,i,out,z)).join(''):'<p>No verified alternatives found.</p>';el.dataset.search128='pending';let owned=rank(state.cards.filter(c=>c.metaReady&&arc637Free(c,d)));el.innerHTML=`<div class=arc124Browser><p class=arc125Coverage>Keep current card: 0 utility change. Rankings compare shortlisted eligible cards, not the entire Magic catalog.</p><div class=arc124Filters><button type=button data-source=all>All</button><button type=button data-source=owned>Owned &amp; Available</button><button type=button data-source=assigned>Assigned Elsewhere</button><button type=button data-source=buy>To Buy</button><select aria-label="Sort alternatives" class=arc124Sort><option value=rank>Maximum overall utility</option><option value=safe>Prioritize no deck losses</option><option value=mv>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=price>Price: low to high</option><option value=pricedown>Price: high to low</option><option value=name>Name: A–Z</option><option value=namedown>Name: Z–A</option><option value=date>Release date: oldest first</option><option value=datedown>Release date: newest first</option></select></div><section data-pool=owned><h3>Owned cards</h3><div class=arc124Candidates>${section(owned)}</div></section><section data-pool=buy><h3>Discover alternatives</h3><div class=arc124Candidates data-discover>Loading…</div></section></div>`;arc124BindBrowser(el,d,out);arc125Merge(el);arc637AssignedPanel(el,d,out,z,legal);let terms=[...interaction1710Terms(z),...z.top.map(t=>'o:'+JSON.stringify(t.t)),...(z.tap?['o:"tap an untapped"','o:"untap"','o:"convoke"']:[]),...Object.keys(z.goals).filter(k=>z.counts[k]<z.goals[k]||roles(out)[k]).map(k=>({lands:'t:land',draw:'o:draw',ramp:'o:"add"',interaction:'o:destroy',protection:'o:indestructible'}[k]))].filter(Boolean),base='game:paper legal:'+fmt+' '+(d.format==='Commander'&&z.leaders.length?(colors.length?'id<='+colors.join(''):'id:c'):'');let pool=[],successful=0,attempted=0,pageFailures=0;const comboNames=arcDeckCombos(z)?.near.map(([,name])=>name)||[];
+const comboQueries=[...new Set(comboNames)].slice(0,4).map(name=>'!'+JSON.stringify(name));
+const searchTerms=[...new Set([...comboQueries,...terms,'o:draw','o:counter','o:return','o:exile','o:protect','o:hexproof','o:indestructible','o:destroy','o:untap','t:artifact'])].slice(0,18);for(let term of searchTerms){if(!host.isConnected||active!==d.id)return;try{let res=await arc128Fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(base+' '+term));if(res.ok){successful++;let page=await res.json();pool.push(...(page.data||[]));if(page.has_more&&page.next_page&&pool.length<2500){await new Promise(r=>setTimeout(r,130));let next=await arc128Fetch(page.next_page);if(next.ok)pool.push(...((await next.json()).data||[]));else pageFailures++;}}else if(res.status===404)successful++}catch{pageFailures++}attempted++;arc126Progress(el,`Online search ${attempted}/${searchTerms.length} · ${successful} successful · ranking provisional`);await new Promise(r=>setTimeout(r,130))}if(!host.isConnected||active!==d.id)return;let names=new Set(state.cards.filter(c=>arc637Free(c,d)).map(c=>c.name)),a=rank([...new Map(pool.map(c=>[c.name,c])).values()].filter(c=>!names.has(c.name)).map(c=>({...normal(c),id:null,uri:c.scryfall_uri,referencePrice:c.prices?.usd??null})),60);el.querySelector('[data-discover]').innerHTML=successful?section(a):'<p>Online discovery unavailable. Owned results are still available.</p><button type=button class=arc124Retry>Retry online discovery</button>';el.querySelector('.arc124Retry')?.addEventListener('click',()=>{delete el.dataset.loaded;opt145Options(id,host)});arc124BindBrowser(el,d,out);const coverage=el.querySelector('.arc125Coverage');if(coverage)coverage.textContent='Keep current card: 0 utility change. '+owned.length+' owned and '+a.length+' online candidates deeply evaluated; '+new Set(pool.map(c=>c.name)).size+' unique online cards retrieved across '+successful+' completed search terms. Bounded search, not exhaustive.';el.dataset.search128=successful===searchTerms.length&&!pageFailures?'complete':'partial';arc126Progress(el,el.dataset.search128==='complete'?'Search complete · evaluated shortlist':successful?'Partial search · some requested results unavailable':'Online discovery unavailable · owned results only',el.dataset.search128!=='complete'?()=>{delete el.dataset.loaded;opt145Options(id,host)}:null);arc125Merge(el)}
 
 
 function featuresBase151(c){let key=(c.type||'')+'|'+(c.rules||'')+'|'+(c.keywords||[]).join(','),cache=features15.cache||(features15.cache=new Map());if(cache.has(key))return cache.get(key);let r=(c.rules||'').toLowerCase(),t=(c.type||'').toLowerCase(),g=new Set(),w=new Set();let add=(set,x)=>set.add(x);let sub=t.match(/(?:—|–)\s*([^/]+)/)?.[1]||'';if(/creature/.test(t)){g.add('creature enters');for(let x of sub.match(/[a-z]+/g)||[])g.add(x+' enters');if(/changeling/.test(r))g.add('all creature types enter');g.add('creature dies');g.add('creature available to tap');}for(let line of r.split(/[\n.]/)){let trigger=line.match(/\b(?:whenever|when)\s+(.+?)(?:,|$)/)?.[1]||'';let effect=trigger?line.slice(line.indexOf(trigger)+trigger.length):line; if(trigger.includes('enter')){let m=trigger.match(/(?:another|an?|one or more|each)\s+(?:other\s+)?([a-z]+)(?:\s+creatures?)?\s+enters?/);if(m&&!['this','you','it'].includes(m[1]))w.add((m[1]==='allies'?'ally':m[1])+' enters');if(/creature[s]?\b/.test(trigger)&&!m)w.add('creature enters');if(/token/.test(trigger))w.add('token created');}let patterns=[['life gained',/gain(?:s)? life|gain \d+ life/,/gain(?:s)? life|gain \d+ life|lifelink/],['counter placed',/counters? (?:is|are) put|put .*counter/,/put .*counter|proliferate/],['creature dies',/creature.*dies|creatures? die/,/sacrifice .*creature/],['token created',/creat.*token|tokens? enter/,/creat.*token/],['creature tapped',/becomes? tapped|you tap .*creature/,/tap .*untapped creature|convoke|crew/],['card drawn',/draw.*card/,/draw.*card/],['spell cast',/cast .*spell/,/cast .*spell/],['land enters',/land.*enter/,/put .*land.*battlefield/]];for(let [k,a,b] of patterns){if(a.test(trigger))w.add(k);if(b.test(effect))g.add(k)}if(/creat.*token/.test(effect)){for(let m of effect.matchAll(/\b([a-z]+(?:\s+[a-z]+){0,3})\s+creature tokens?/g)){g.add('creature enters');for(let x of m[1].split(' '))if(!['a','an','white','blue','black','red','green','colorless','legendary','artifact','tapped','and','attacking'].includes(x))g.add(x+' enters');}}if(/all creature types|changeling/.test(effect)&&/token/.test(effect))g.add('all creature types enter');}if(/\{t\}/.test(r)&&/creature/.test(t))g.add('creature tapped');if(/land/.test(t))g.add('land enters');let f={g,w};cache.set(key,f);return f}
@@ -349,7 +356,7 @@ function arc164TrendHTML(ch){const t=arc164Trend(ch);return `<span class="arc164
 function arc164MarketGroups(pool,row){const keys=['up','down','stable'],labels=['Gainers','Decliners','Keep an Eye On'];const panels=[7,30].map(days=>{const data=pool.map(c=>({c,ch:change16(c,days),snap:arc165Snapshot(c,days)})),groups=keys.map(k=>data.filter(x=>arc164Trend(x.ch)===k).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch))),quiet=data.filter(x=>arc164Trend(x.ch)==='quiet').length,unknown=data.filter(x=>arc164Trend(x.ch)==='unknown').length;return `<div class="arc165Window" data-days="${days}" ${days===30?'':'hidden'}><div class="arc164Segments" role="group" aria-label="Price movement categories">${groups.map((g,i)=>`<button type="button" class="${keys[i]}" aria-pressed="${i===0}" onclick="arc164SelectMarket(this,${i})"><span class="arc166Tone ${keys[i]}">${['↗','↘','◉'][i]} ${labels[i]}</span><strong class="arc166Tone ${keys[i]}">${g.length}</strong></button>`).join('')}</div>${groups.map((g,i)=>`<section class="arc164MarketList" ${i?'hidden':''}><p class="muted">${['Increase of at least '+arc165Threshold()+'%.','Decrease of at least '+arc165Threshold()+'%.','Movement of '+arc165Watch()+'% or more, below '+arc165Threshold()+'% in either direction.'][i]}</p><template>${g.map(x=>row(x.c,x.ch,x.snap)).join('')||'<p>No cards in this category.</p>'}</template><div class=arc166Rows></div></section>`).join('')}<p class="muted arc165Excluded">${quiet} below watch threshold · ${unknown} without recent comparable history. Neither is included in movement lists.</p></div>`;});return `<div class="arc164MarketGroups"><div class="arc165Periods" role="group" aria-label="Market comparison window"><button type="button" aria-pressed="false" onclick="arc165Period(this,7)">7 days</button><button type="button" aria-pressed="true" onclick="arc165Period(this,30)">30 days</button></div>${panels.join('')}</div>`;}
 function arc165Period(b,days){const root=b.closest('.arc164MarketGroups');root.querySelectorAll('.arc165Periods button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));root.querySelectorAll('.arc165Window').forEach(n=>n.hidden=Number(n.dataset.days)!==days);arc166Activate(root);}
 function arc164SelectMarket(b,i){const root=b.closest('.arc165Window')||b.closest('.arc164MarketGroups');root.querySelectorAll('.arc164Segments button').forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)));root.querySelectorAll('.arc164MarketList').forEach((n,j)=>n.hidden=i!==j);arc166Activate(root.closest('.arc164MarketGroups'));}
-function renderMarket16(){let nav=$('nav16'),host=$('market16');nav.innerHTML=`<h2>✦ Archive</h2><button class="${!active&&!marketView16?'chosen16':''}" onclick="navigate16('')">▤ Collection</button><button class="${marketView16?'chosen16':''}" onclick="navigate16('market')">✦ Sell & trade</button><button onclick="toggleNav16(false);addMenu()">Add cards</button><h3>Your Decks</h3>${state.decks.map(d=>`<button class="${active===d.id?'chosen16':''}" onclick="navigate16('${esc(d.id)}')">${sig167(1)}${esc(d.name)}</button>`).join('')}<button onclick="toggleNav16(false);createDeck()">＋ New deck</button>`;host.hidden=!marketView16&&!active;$('grid').hidden=marketView16;if(marketView16)$('heading').textContent='Sell & Trade';if(!marketView16&&!active){host.innerHTML='';return}let pool=sortMarket161(marketView16?visibleCards():state.cards.filter(c=>c.assign?.[active])),marked=pool.filter(c=>trade16(c).status!=='None'),flags=pool.filter(flagged16).sort((a,b)=>mid124(b)-mid124(a)),moves=pool.filter(c=>['up','down','stable'].includes(arc164Trend(change16(c)))).sort((a,b)=>Math.abs(change16(b))-Math.abs(change16(a))),total=pool.reduce((a,c)=>{let v=value16(c),q=active?c.assign[active]:c.qty;return [a[0]+(v?.[0]||0)*q,a[1]+(v?.[1]||0)*q]},[0,0]);let row=(c,override,snapshot)=>{let v=value16(c),t=trade16(c),ch=override===undefined?change16(c):override;return `<div class=marketRow16>${image(c)}<div>${selectMode169?`<label class="marketCheck116"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${selected.has(c.id)?'checked':''} onchange="this.checked?selected.add('${c.id}'):selected.delete('${c.id}');updateSelection()"> Select card</label>`:''}<b>${esc(c.name)}</b><p class=muted>${esc(c.set)} · ${esc(c.finish)} · ${esc(c.condition)}</p><p>${v?money16(v[0])+' – '+money16(v[1]):'No price'}${' · '+arc164TrendHTML(ch)}</p>${snapshot?`<p class=muted>Reference ${money16(snapshot.old)} → ${money16(snapshot.last)} · ${Math.max(1,Math.round(snapshot.days))}d between snapshots</p>`:''}${t.status==='None'&&t.ask==null?'':`<p>${esc(t.status)}${t.qty?' · '+t.qty+' copies':''}${t.ask!=null?' · Asking '+money16(t.ask):''}</p>`}${active?'<p class=muted>Review alternatives in Deck Optimization before removing this card.</p>':''} <button onclick="editTrade16('${c.id}')">Sell / trade</button></div></div>`};host.innerHTML=`<div class=marketBox16><h3>✦ ${marketView16?'Collection value':'Deck value & sale opportunities'}</h3><div class=marketStat16>${money16(total[0])} – ${money16(total[1])}</div><p class=muted>Estimated gross value of ${marketView16?'filtered collection':'deck'}; ${pool.filter(c=>!value16(c)).length} entries without prices excluded. Condition multipliers are illustrative, not actual condition-specific sales.</p>${missing166(pool)}<p id=marketProgress16 role=status></p><details ontoggle="if(this.open)arc166All(this)"><summary><span class="arc104Label"><span class="valueLabel1747">Valuable Cards</span><small class="arc104Hint">${flags.length} ${flags.length===1?'card':'cards'}</small></span><button type="button" class="valueInfo124" aria-label="About valuable cards and threshold" onclick="event.preventDefault();event.stopPropagation();marketSettings16()">ⓘ</button></summary><p class=muted>Estimated midpoint per copy: ${money16(prefs16().threshold)} or more.</p><template>${flags.map(c=>row(c)).join('')||'<p>No cards meet your threshold.</p>'}</template><div class=arc166Rows></div></details><details ontoggle="if(this.open)arc166Activate(this.querySelector('.arc164MarketGroups'))"><summary><span class="arc104Label">Market Movements<small class="arc104Hint">${moves.length} ${moves.length===1?'movement':'movements'} · 30 days</small></span></summary><details class="arc172MarketHelp"><summary>ⓘ About market movements</summary><p class=muted>Percentage changes from earlier saved printing-price references. Actual snapshot intervals may be shorter. Significant threshold: ${arc165Threshold()}%. Watch threshold: ${arc165Watch()}%.</p></details>${arc164MarketGroups(pool,row)}</details>${marketView16?`<details ontoggle="if(this.open)arc166All(this)"><summary>Trade binder & potential sales (${marked.length})</summary><template>${marked.map(c=>row(c)).join('')||'<p>Mark a card from its details to start.</p>'}</template><div class=arc166Rows></div></details><details ontoggle="if(this.open)arc166All(this)"><summary>All filtered cards</summary><p class=muted>Price sorting uses the midpoint of the estimated resale range per copy. Unpriced cards appear last; each section is sorted separately.</p><template>${pool.filter(c=>!marked.includes(c)&&!flags.includes(c)).map(c=>row(c)).join('')}</template><div class=arc166Rows></div></details>`:''}</div>`}
+function renderMarket16(){let nav=$('nav16'),host=$('market16');nav.innerHTML=`<h2>✦ Archive</h2><button class="${!active&&!marketView16?'chosen16':''}" onclick="navigate16('')">▤ Collection</button><button class="${marketView16?'chosen16':''}" onclick="navigate16('market')">✦ Sell & trade</button><button type="button" onclick="arcOpenShoppingList()">Shopping List</button><button onclick="toggleNav16(false);addMenu()">Add cards</button><h3>Your Decks</h3>${state.decks.map(d=>`<button class="${active===d.id?'chosen16':''}" onclick="navigate16('${esc(d.id)}')">${sig167(1)}${esc(d.name)}</button>`).join('')}<button onclick="toggleNav16(false);createDeck()">＋ New deck</button>`;host.hidden=!marketView16&&!active;$('grid').hidden=marketView16;if(marketView16)$('heading').textContent='Sell & Trade';if(!marketView16&&!active){host.innerHTML='';return}let pool=sortMarket161(marketView16?visibleCards():state.cards.filter(c=>c.assign?.[active])),marked=pool.filter(c=>trade16(c).status!=='None'),flags=pool.filter(flagged16).sort((a,b)=>mid124(b)-mid124(a)),moves=pool.filter(c=>['up','down','stable'].includes(arc164Trend(change16(c)))).sort((a,b)=>Math.abs(change16(b))-Math.abs(change16(a))),total=pool.reduce((a,c)=>{let v=value16(c),q=active?c.assign[active]:c.qty;return [a[0]+(v?.[0]||0)*q,a[1]+(v?.[1]||0)*q]},[0,0]);let row=(c,override,snapshot)=>{let v=value16(c),t=trade16(c),ch=override===undefined?change16(c):override;return `<div class=marketRow16>${image(c)}<div>${selectMode169?`<label class="marketCheck116"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${selected.has(c.id)?'checked':''} onchange="this.checked?selected.add('${c.id}'):selected.delete('${c.id}');updateSelection()"> Select card</label>`:''}<b>${esc(c.name)}</b><p class=muted>${esc(c.set)} · ${esc(c.finish)} · ${esc(c.condition)}</p><p>${v?money16(v[0])+' – '+money16(v[1]):'No price'}${' · '+arc164TrendHTML(ch)}</p>${snapshot?`<p class=muted>Reference ${money16(snapshot.old)} → ${money16(snapshot.last)} · ${Math.max(1,Math.round(snapshot.days))}d between snapshots</p>`:''}${t.status==='None'&&t.ask==null?'':`<p>${esc(t.status)}${t.qty?' · '+t.qty+' copies':''}${t.ask!=null?' · Asking '+money16(t.ask):''}</p>`}${active?'<p class=muted>Review alternatives in Deck Optimization before removing this card.</p>':''} <button onclick="editTrade16('${c.id}')">Sell / trade</button></div></div>`};host.innerHTML=`<div class=marketBox16><h3>✦ ${marketView16?'Collection value':'Deck value & sale opportunities'}</h3><div class=marketStat16>${money16(total[0])} – ${money16(total[1])}</div><p class=muted>Estimated gross value of ${marketView16?'filtered collection':'deck'}; ${pool.filter(c=>!value16(c)).length} entries without prices excluded. Condition multipliers are illustrative, not actual condition-specific sales.</p>${missing166(pool)}<p id=marketProgress16 role=status></p><details ontoggle="if(this.open)arc166All(this)"><summary><span class="arc104Label"><span class="valueLabel1747">Valuable Cards</span><small class="arc104Hint">${flags.length} ${flags.length===1?'card':'cards'}</small></span><button type="button" class="valueInfo124" aria-label="About valuable cards and threshold" onclick="event.preventDefault();event.stopPropagation();marketSettings16()">ⓘ</button></summary><p class=muted>Estimated midpoint per copy: ${money16(prefs16().threshold)} or more.</p><template>${flags.map(c=>row(c)).join('')||'<p>No cards meet your threshold.</p>'}</template><div class=arc166Rows></div></details><details ontoggle="if(this.open)arc166Activate(this.querySelector('.arc164MarketGroups'))"><summary><span class="arc104Label">Market Movements<small class="arc104Hint">${moves.length} ${moves.length===1?'movement':'movements'} · 30 days</small></span></summary><details class="arc172MarketHelp"><summary>ⓘ About market movements</summary><p class=muted>Percentage changes from earlier saved printing-price references. Actual snapshot intervals may be shorter. Significant threshold: ${arc165Threshold()}%. Watch threshold: ${arc165Watch()}%.</p></details>${arc164MarketGroups(pool,row)}</details>${marketView16?`<details ontoggle="if(this.open)arc166All(this)"><summary>Trade binder & potential sales (${marked.length})</summary><template>${marked.map(c=>row(c)).join('')||'<p>Mark a card from its details to start.</p>'}</template><div class=arc166Rows></div></details><details ontoggle="if(this.open)arc166All(this)"><summary>All filtered cards</summary><p class=muted>Price sorting uses the midpoint of the estimated resale range per copy. Unpriced cards appear last; each section is sorted separately.</p><template>${pool.filter(c=>!marked.includes(c)&&!flags.includes(c)).map(c=>row(c)).join('')}</template><div class=arc166Rows></div></details>`:''}</div>`}
 async function refreshPrices16(id,missingOnly=false,allArchive=false){if(refreshing16)return;refreshing16=true;let pool=state.cards.filter(c=>c.sid&&(!missingOnly||!value16(c))&&(id?c.id===id:allArchive||!active||c.assign?.[active])),ok=0,fail=0;let progress=()=>{let p=$('marketProgress16');if(p)p.textContent=`${ok+fail}/${pool.length} checked · ${fail} unavailable`;let g=$('globalPriceProgress15');if(g)g.textContent=`${ok+fail}/${pool.length} checked · ${fail} unavailable`};progress();for(let c of pool){try{let r=await fetch('https://api.scryfall.com/cards/'+encodeURIComponent(c.sid));if(!r.ok)throw Error();let j=await r.json(),key=c.finish==='foil'?'usd_foil':c.finish==='etched'?'usd_etched':'usd',p=Number(j.prices?.[key]);if(!(p>0))throw Error();let h=c.history16||[],now=Date.now();if(h.length&&now-h[h.length-1].t<86400000)h.pop();h.push({t:now,p});c.history16=h.slice(-90);c.price=p;c.priceChecked16=now;ok++}catch(e){fail++}progress();await new Promise(r=>setTimeout(r,125))}refreshing16=false;save();progress();if(id&&m.open)detail(id);arc16PriceNotice(ok,fail)}
 
 
@@ -427,7 +434,7 @@ header.scroll169:before{width:130px!important;height:130px!important;right:8px!i
 const bar=$('fixed091'),nav=$('nav16'),dock=$('dock094');
 function accent(d){return palette134(d)[0]}
 function svg(path){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
-function decorate(){let bs=[...nav.querySelectorAll('button')];const find=action=>bs.find(b=>b.getAttribute('onclick')===action);const entries=[["navigate16('')",'Collection','M4 4H20V20H4Z M7 8H17 M7 12H17 M7 16H17'],["navigate16('market')",'Sell & Trade','M7 3H17L22 9L12 22L2 9Z M2 9H22 M7 3L9 9L12 22L15 9L17 3'],['toggleNav16(false);addMenu()','Add Cards','M12 4V20 M4 12H20'],['toggleNav16(false);createDeck()','New Deck','M12 4V20 M4 12H20']];for(const [action,label,path] of entries){let b=find(action);if(!b)continue;b.classList.add('navIcon0910');b.innerHTML=svg(path)+'<span>'+label+'</span>'}for(const d of state.decks){let b=find("navigate16('"+esc(d.id)+"')");if(!b)continue;b.classList.add('navIcon0910','deckColor0910');b.style.setProperty('--deckAccent0910',accent(d))}}
+function decorate(){let bs=[...nav.querySelectorAll('button')];const find=action=>bs.find(b=>b.getAttribute('onclick')===action);const entries=[["navigate16('')",'Collection','M4 4H20V20H4Z M7 8H17 M7 12H17 M7 16H17'],["navigate16('market')",'Sell & Trade','M7 3H17L22 9L12 22L2 9Z M2 9H22 M7 3L9 9L12 22L15 9L17 3'],['arcOpenShoppingList()','Shopping List','M4 8H20L18 21H6Z M8 8V6A4 4 0 0 1 16 6V8'],['toggleNav16(false);addMenu()','Add Cards','M12 4V20 M4 12H20'],['toggleNav16(false);createDeck()','New Deck','M12 4V20 M4 12H20']];for(const [action,label,path] of entries){let b=find(action);if(!b)continue;b.classList.add('navIcon0910');b.innerHTML=svg(path)+'<span>'+label+'</span>'}for(const d of state.decks){let b=find("navigate16('"+esc(d.id)+"')");if(!b)continue;b.classList.add('navIcon0910','deckColor0910');b.style.setProperty('--deckAccent0910',accent(d))}}
 const base=renderMarket16;renderMarket16=function(){base();decorate()};decorate();
 function measure(){bar.style.setProperty('--menuHeight0910',Math.max(100,(window.visualViewport?.height||window.innerHeight)-bar.getBoundingClientRect().bottom-dock.offsetHeight-12)+'px')}
 bar.addEventListener('toggle',e=>{if(e.target.id==='menu166'&&e.target.open){document.documentElement.classList.remove('hide096');measure()}},true);bar.addEventListener('click',e=>{if(e.target.closest('#deckToggle167')){document.documentElement.classList.remove('hide096');measure()}});window.addEventListener('resize',measure);window.visualViewport?.addEventListener('resize',measure);measure();
@@ -603,7 +610,7 @@ body #menu166[open]{overflow:visible!important;padding:12px!important}body #menu
 function combo172Deck(){return state.decks.find(d=>d.id===active)}
 function combo172Payload(d){let main=new Map(),commanders=new Map();const leaders=[d.leaders?.primary,d.leaders?.secondary].filter(Boolean);for(const c of state.cards){let n=Number(c.assign?.[d.id]||0);if(!n)continue;let leader=d.format==='Commander'&&(c.id===d.commander||leaders.some(l=>l.id===c.id||l.name===c.name));let name=c.name;if(!name)continue;if(leader){commanders.set(name,1);n--}if(n>0)main.set(name,(main.get(name)||0)+n)}if(d.format==='Commander')for(const l of leaders)if(l.name)commanders.set(l.name,1);const rows=m=>[...m].sort((a,b)=>a[0].localeCompare(b[0])).map(([card,quantity])=>({card,quantity}));return {commanders:rows(commanders),main:rows(main)}}
 function combo172Init(host){if(!$('combo172')){let e=document.createElement('details');e.id='combo172';e.className='analysis';e.innerHTML='<summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="4" r="2.5"/><circle cx="4" cy="19" r="2.5"/><circle cx="20" cy="19" r="2.5"/><path d="M11 6L5 16M13 6L19 16M7 19H17"/></svg> Combo Intelligence</summary><div id="combo172Body"></div>';host.append(e)} }
-function combo172Paint(){let d=combo172Deck(),box=$('combo172Body');if(!d||!box)return;let payload=combo172Payload(d),key=JSON.stringify([d.format,payload]),cached=combo172Cache.get(key);if(box.dataset.key===key&&box.dataset.status==='ready')return;box.dataset.key=key;box.dataset.status='idle';box.innerHTML='<h2>Combo Discovery</h2><p>Find documented combinations using the cards in this deck. Board state, mana and other prerequisites may still be required.</p><button type="button" onclick="combo172Load(true)">Analyze Deck</button><p class="muted">Powered by <a href="https://commanderspellbook.com/" target="_blank" rel="noopener">Commander Spellbook</a>. Analysis runs locally using the hosted combo index. Your decklist is not sent to Commander Spellbook.</p>';if(cached)combo172Results(box,cached,d);else{box.insertAdjacentHTML('beforeend','<h3 id="combo174-Engines">Value Engines &amp; Synergies</h3>'+interaction177Markup(d,20));interaction177Bind(box,d);}}
+function combo172Paint(){let d=combo172Deck(),box=$('combo172Body');if(!d||!box)return;let payload=combo172Payload(d),key=JSON.stringify([d.format,payload]),cached=combo172Cache.get(key);if(box.dataset.key===key&&box.dataset.status==='ready')return;box.dataset.key=key;box.dataset.status='idle';box.innerHTML='<h2>Combo Discovery</h2><p>Find documented combinations using the cards in this deck. Board state, mana and other prerequisites may still be required.</p><button type="button" onclick="combo172Load(true)">Analyze Deck</button><p class="muted">Powered by <a href="https://commanderspellbook.com/" target="_blank" rel="noopener">Commander Spellbook</a>. Analysis runs locally using the hosted combo index. Your decklist is not sent to Commander Spellbook.</p>';if(comboIndex222)combo172Load();else if(cached)combo172Results(box,cached,d);else{box.insertAdjacentHTML('beforeend','<h3 id="combo174-Engines">Value Engines &amp; Synergies</h3>'+interaction177Markup(d,20));interaction177Bind(box,d);}}
 let comboIndex222;
 const combo173Norm=x=>String(x||'').normalize('NFKC').toLowerCase().trim();
 const combo173Art=new Map();let combo173Queue=Promise.resolve();
@@ -611,9 +618,57 @@ function combo173Fetch(name){if(!combo173Art.has(name)){let job=combo173Queue.th
 function combo173Hydrate(box){for(let el of box.querySelectorAll('[data-combo-art]')){let name=el.dataset.comboArt,button=el.closest('button'),c=state.cards.find(c=>String(c.id)===button.dataset.comboOwned);let retry=document.createElement('button');retry.type='button';retry.className='combo175Retry';retry.textContent='Retry artwork';retry.hidden=true;button.after(retry);function fail(){if(!button.isConnected)return;el.textContent='Artwork unavailable';button.replaceChildren(el);retry.hidden=false}function show(src,fallback){if(!button.isConnected)return;if(!src){fallback();return}let im=document.createElement('img');im.alt=name;im.loading='lazy';im.onerror=fallback;im.src=src;button.replaceChildren(im)}function lookup(){retry.hidden=true;el.textContent='Loading artwork…';button.replaceChildren(el);combo173Fetch(name).then(x=>show(x.image_uris?.normal||x.card_faces?.[0]?.image_uris?.normal,fail)).catch(fail)}retry.onclick=()=>{combo173Art.delete(name);lookup()};if(c?.img)show(c.img,lookup);else lookup()}}
 async function combo173Detail(name){let c=state.cards.find(x=>combo173Norm(x.name)===combo173Norm(name)&&x.assign?.[active])||state.cards.find(x=>combo173Norm(x.name)===combo173Norm(name)&&x.qty>0)||{name};open('<h2>'+esc(name)+'</h2>'+universal178Slot(c,true));}
 let combo176IndexJob;const combo176MatchesCache=new Map();
-async function combo176Index(){if(comboIndex222)return comboIndex222;if(!combo176IndexJob)combo176IndexJob=(async()=>{let r=await fetch('./combo-index.json?v=744');if(!r.ok)throw Error('Index HTTP '+r.status);return comboIndex222=await r.json()})().catch(e=>{combo176IndexJob=null;throw e});return combo176IndexJob}
-async function combo176Matches(d,payload){await combo176Index();
-let db=comboIndex222,norm=combo173Norm,counts=new Map(),leaders=new Set(payload.commanders.map(x=>norm(x.card))),deck=state.cards.filter(c=>c.assign?.[d.id]),owned=new Set(state.cards.filter(c=>c.qty>0).map(c=>norm(c.name)));for(let x of [...payload.main,...payload.commanders])counts.set(norm(x.card),(counts.get(norm(x.card))||0)+x.quantity);let lc=deck.filter(c=>leaders.has(norm(c.name))),known=d.format==='Commander'&&lc.length>0&&lc.every(c=>Array.isArray(c.identity)&&c.metaReady),colors=new Set(lc.flatMap(c=>c.identity||[])),format=db.formats.findIndex(x=>x.toLowerCase()===String(d.format).toLowerCase()),complete=[],conditional=[],near=[];for(let r of db.variants){if(format>=0&&!(r[3]&(1<<format)))continue;if(known&&!String(r[2]).split('').every(x=>x==='C'||colors.has(x)))continue;let missing=[],present=0,wrong=false;for(let [id,q,lead] of r[1]){let n=db.cards[id][0];if(lead&&!leaders.has(norm(n))){wrong=true;break}let have=counts.get(norm(n))||0;if(have>=q)present++;else missing.push({name:n,qty:q-have})}if(wrong)continue;if(!missing.length)(r[4]?conditional:complete).push(r);else if(missing.reduce((a,x)=>a+x.qty,0)===1&&present>=1)near.push([r,missing[0].name])}complete.sort((a,b)=>b[5]-a[5]);conditional.sort((a,b)=>b[5]-a[5]);near.sort((a,b)=>Number(owned.has(norm(b[1])))-Number(owned.has(norm(a[1])))||b[0][5]-a[0][5]);return {db,norm,counts,leaders,deck,owned,known,colors,format,complete,conditional,near};}
+async function combo176Index(){if(comboIndex222)return comboIndex222;if(!combo176IndexJob)combo176IndexJob=(async()=>{let r=await fetch('./combo-index.json?v=744',{signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Index HTTP '+r.status);return comboIndex222=await r.json()})().catch(e=>{combo176IndexJob=null;throw e});return combo176IndexJob}
+let arcComboCatalog;
+function arcComboVariants(db){
+ if(arcComboCatalog?.db===db)return arcComboCatalog.byName;
+ const byName=new Map();
+ for(const variant of db.variants)for(const [id] of variant[1]){
+  const name=combo173Norm(db.cards[id][0]);
+  if(!byName.has(name))byName.set(name,new Set());
+  byName.get(name).add(variant);
+ }
+ arcComboCatalog={db,byName};
+ return byName;
+}
+function arcComboMatches(d,payload,deck,commanders){
+ const db=comboIndex222,norm=combo173Norm,counts=new Map();
+ const leaders=new Set(payload.commanders.map(x=>norm(x.card)));
+ for(const x of [...payload.main,...payload.commanders]){
+  const name=norm(x.card);
+  counts.set(name,(counts.get(name)||0)+x.quantity);
+ }
+ const known=d.format==='Commander'&&commanders.length>0&&commanders.every(c=>Array.isArray(c.identity)&&c.metaReady);
+ const colors=new Set(commanders.flatMap(c=>c.identity||[]));
+ const format=db.formats.findIndex(x=>x.toLowerCase()===String(d.format).toLowerCase());
+ const complete=[],conditional=[],near=[],variants=new Set(),byName=arcComboVariants(db);
+ for(const name of counts.keys())for(const variant of byName.get(name)||[])variants.add(variant);
+ for(const variant of variants){
+  if(format>=0&&!(variant[3]&(1<<format)))continue;
+  if(known&&!String(variant[2]).split('').every(x=>x==='C'||colors.has(x)))continue;
+  let missing=0,missingName='',present=0,wrongCommander=false;
+  for(const [id,quantity,asCommander] of variant[1]){
+   const name=db.cards[id][0],key=norm(name),have=counts.get(key)||0;
+   if(asCommander&&!leaders.has(key)){wrongCommander=true;break;}
+   if(have>=quantity)present++;
+   else{missing+=quantity-have;missingName=name;}
+  }
+  if(wrongCommander)continue;
+  if(!missing)(variant[4]?conditional:complete).push(variant);
+  else if(missing===1&&present)near.push([variant,missingName]);
+ }
+ return {db,norm,counts,leaders,deck,known,colors,format,complete,conditional,near};
+}
+async function combo176Matches(d,payload){
+ await combo176Index();
+ const z=arc6311Baseline(d),match=arcDeckCombos(z);
+ const owned=new Set(state.cards.filter(c=>c.qty>0).map(c=>match.norm(c.name)));
+ const byPopularity=(a,b)=>b[5]-a[5];
+ return {...match,owned,complete:[...match.complete].sort(byPopularity),
+  conditional:[...match.conditional].sort(byPopularity),
+  near:[...match.near].sort((a,b)=>Number(owned.has(match.norm(b[1])))-Number(owned.has(match.norm(a[1])))||byPopularity(a[0],b[0]))};
+}
+
 async function combo172Load(force=false){let d=combo172Deck(),box=$('combo172Body');if(!d||!box)return;let payload=combo172Payload(d),key=JSON.stringify([d.format,payload]);box.dataset.key=key;box.dataset.status='loading';box.innerHTML='<h2>Combo Discovery</h2><p>Loading local combo index…</p>';try{let {db,norm,counts,leaders,deck,owned,known,colors,format,complete,conditional,near}=await combo176Matches(d,payload);if(active!==d.id||box.dataset.key!==key)return;box.dataset.status='ready';let gallery=pieces=>'<div class="combo172Cards" data-count="'+pieces.length+'" tabindex="0" aria-label="Required cards">'+pieces.map(([n,q,lead])=>{let c=deck.find(c=>norm(c.name)===norm(n))||state.cards.find(c=>norm(c.name)===norm(n)&&c.qty>0),status=(counts.get(norm(n))||0)>=q?'In This Deck':owned.has(norm(n))?'In Collection':'Not Owned';return '<div class="combo172Card"><button type="button" class="combo173Image" data-combo-name="'+esc(n)+'" '+(c?'data-combo-owned="'+esc(c.id)+'"':'')+'><span data-combo-art="'+esc(n)+'">Loading artwork…</span></button><strong>'+esc(n)+'</strong><small>'+esc(status)+' · '+q+' required'+(leaders.has(norm(n))?' · Commander':lead?' · Must be commander':'')+'</small></div>'}).join('')+'</div>'+(pieces.length>2?'<p class="muted combo175Hint">Swipe to view all '+pieces.length+' cards</p>':'');let card=(r,missing)=>{let outcomes=r[6].map(i=>db.features[i]),kind=outcomes.some(x=>/win the game/i.test(x))?'Winning Combo':outcomes.some(x=>/^infinite/i.test(x))?'Infinite Combo':outcomes.some(x=>/near.infinite/i.test(x))?'Near-Infinite Combo':'Finite / Other Combo';let names=gallery(r[1].map(([id,q,lead])=>[db.cards[id][0],q,lead]));return '<article class="combo172Result"><h3>'+kind+'</h3><p><b>Produces:</b> '+esc(outcomes.join('; '))+'</p>'+names+' '+(missing?'<p><b>Missing:</b> '+esc(missing)+'</p>':'')+'<p><b>Color identity:</b> '+esc(r[2])+'</p>'+(r[4]?'<p><b>Conditional:</b> '+r[4]+' additional template requirement(s). Named cards alone are insufficient.</p>':'')+'<p class="muted">'+(kind==='Infinite Combo'?'A repeatable loop can generate the listed effects once all prerequisites are met.':kind==='Winning Combo'?'Can win under the documented conditions.':'Produces the listed effects under specific conditions.')+'</p><details class="combo174Details" data-variant="'+esc(r[0])+'"><summary>Prerequisites &amp; Combo Steps</summary><div class="combo174Content">Open to load instructions.</div></details></article>'};let section=(title,rows,fn,empty)=>'<details class="ux13Section" id="combo174-'+title.replace(/[^a-z]/gi,'')+'"><summary>'+title+' · '+rows.length+'</summary>'+(rows.slice(0,20).map(fn).join('')||'<p>'+empty+'</p>')+'</details>';let engines=[interaction177Markup(d,20)];box.innerHTML='<h2>Combo Discovery</h2><p>Commander Spellbook '+esc(db.version)+' · '+db.variants.length.toLocaleString()+' indexed variants</p><button onclick="combo172Load(true)">Analyze Again</button><p class="muted">'+(known?'Commander color identity checked.':'Commander identity not verified or not applicable.')+' Board state and mana always require review.</p>'+'<h3 id="combo174-Engines">Value Engines &amp; Synergies</h3>'+engines.join('')+section('All Named Pieces Present',complete,r=>card(r),'No complete documented named-card matches detected. This does not mean your deck has no synergies.')+section('Conditional Matches',conditional,r=>card(r),'No conditional matches detected.')+section('One Card Away',near,([r,n])=>card(r,n),'No one-card-away matches detected.')+'<p class="muted">Up to 20 results per section. Check full prerequisites before changing your deck.</p>';combo174Bind(box);box.querySelectorAll('[data-combo-name]').forEach(b=>b.onclick=()=>b.dataset.comboOwned?detail(b.dataset.comboOwned):combo173Detail(b.dataset.comboName));combo173Hydrate(box);interaction177Bind(box,d);archive1744Combos(box,d)}catch(e){if(active===d.id&&box.dataset.key===key){box.dataset.status='error';box.innerHTML='<h2>Combo Discovery</h2><p>'+esc(e.message)+'</p><button onclick="combo172Load(true)">Retry</button>'+'<h3 id="combo174-Engines">Value Engines &amp; Synergies</h3>'+interaction177Markup(d,20);interaction177Bind(box,d)}}}
 async function combo172Copy(){let d=combo172Deck();if(!d)return;let p=combo172Payload(d);let t=[...p.main.map(x=>x.quantity+' '+x.card),...(p.commanders.length?['','// Commander',...p.commanders.map(x=>x.quantity+' '+x.card)]:[])].join('\n');try{await navigator.clipboard.writeText(t);alert('Decklist copied.')}catch(e){let a=document.createElement('textarea');a.value=t;$('combo172Body').append(a);a.select();}}
 function combo172Results(box,rows,d){box.dataset.status='ready';let format=String(d.format||'').toLowerCase(),cards=state.cards.filter(c=>c.assign?.[d.id]);let variants=rows.map(x=>x.variant||x).filter(x=>x&&Array.isArray(x.uses));let shown=variants.filter(v=>v.legalities?.[format]!==false);let safeText=x=>esc(String(x??''));box.innerHTML='<div class="row"><h2>Existing Combos</h2><button onclick="combo172Load(true)">Refresh</button></div><p class="muted">'+shown.length+' documented matches returned. Conditions and format legality may still need review.</p><p class="muted">Source: Commander Spellbook. Matches are not a guarantee of a win.</p>'+(!shown.length?'<p>No documented matches returned for this deck. Ordinary synergy may still exist.</p>':'')+shown.slice(0,12).map(v=>{let outcomes=(v.produces||[]).map(x=>x.feature?.name||x.name).filter(Boolean);let title=outcomes[0]||'Documented Combo';let pieces=v.uses.map(u=>{let name=u.card?.name||'Unknown card',c=cards.find(c=>c.name.toLowerCase()===name.toLowerCase());return '<div class="combo172Card">'+(c?image(c):'')+'<strong>'+safeText(name)+'</strong><small>Required: '+safeText(u.quantity||1)+'</small></div>'}).join('');let templates=(v.requires||[]).map(x=>x.template?.name||x.name).filter(Boolean);return '<article class="combo172Result"><h3>'+safeText(title)+'</h3><div class="combo172Cards">'+pieces+'</div><p><strong>Results:</strong> '+safeText(outcomes.join('; ')||'See source')+'</p>'+(templates.length?'<p><strong>Additional requirements:</strong> '+safeText(templates.join('; '))+'</p>':'')+'<details><summary>How This Combo Works</summary><h4>Prerequisites</h4><p class="combo172Text">'+safeText(v.easyPrerequisites||'')+'\n'+safeText(v.notablePrerequisites||'')+'</p><h4>Instructions</h4><p class="combo172Text">'+safeText(v.description||'Details available at source.')+'</p></details><a href="https://commanderspellbook.com/combo/'+encodeURIComponent(v.id)+' /" target="_blank" rel="noopener">View Original Combo</a></article>'}).join('').replaceAll(' /"','/"')+(shown.length>12?'<p class="muted">Showing the first 12 matches for mobile performance. <a href="https://commanderspellbook.com/find-my-combos/" target="_blank" rel="noopener">See more at Spellbook</a>.</p>':'');}
@@ -1688,7 +1743,7 @@ function arc121Heading(t){const h=document.createElement('h4');h.textContent=t;r
 function arc121Group(g,mode){const box=document.createElement('article');box.className='arc121Group';const x=g.edge;box.append(arc121Heading(arc12GroupName(g)),arc12P(arc12Count(g.enablers.length,arc12Say('supporting card','candidate enabler','distinct enabler candidate'),arc12Say('supporting cards','candidate enablers','distinct enabler candidates'))+(g.enablers.length===1?' · '+arc12Say('Only one found','Single-enabler dependency','Single-enabler dependency'):'')));
 if(mode==='pilot'){const pair=document.createElement('div');pair.className='interaction177Cards interaction179Pair';pair.innerHTML='<div><small class="muted">'+esc(arc12Say('Supporting card','Enabler','Enabler'))+'</small>'+interaction178Card(x.a)+'</div><div><small class="muted">'+esc(arc12Say('Card that benefits','Payoff','Payoff'))+'</small>'+interaction178Card(x.b)+'</div>';box.append(pair);const steps=document.createElement('ol');steps.className='arc121Steps';const activation=String(x.e||'').includes(':');for(const t of [arc12Say('Have access to ','Establish access to ','Establish the required game objects: ')+x.b.name+' and '+x.a.name+'. '+arc12Say('Check where each card must be.','Check required zones and timing.','Verify zone and timing prerequisites.'),activation?arc12Say('Use the supporting ability and pay its costs.','Activate the enabling ability, paying its stated costs.','Activate the enabler subject to costs and restrictions.'):arc12Say('Use the supporting card when its effect can happen.','Set up the enabling event or effect.','Produce the qualifying event or effect.'),x.result]){const li=document.createElement('li');li.textContent=t;steps.append(li);}box.append(arc121Heading(arc12Say('How to use this','How to pilot','Conditional sequencing')),steps);}else box.append(arc12P(x.result));
 box.append(arc12P(arc12Say('What you need: ','Requirements: ','Prerequisites: ')+x.need),arc12P(arc12Say('Cards that may help: ','Candidate enablers: ','Enabler candidates: ')+g.enablers.map(c=>c.name).join(', ')));if(mode==='pilot')box.append(arc12P(g.enablers.length>1?arc12Say('If the first card is unavailable, consider: ','Recovery candidates: ','Alternative enabler candidates: ')+g.enablers.filter(c=>c.name!==x.a.name).map(c=>c.name).join(', ')+'. Verify costs and eligibility.':arc12Say('No other supporting card was detected. Keep this one available.','No alternative enabler detected; preserve access to this card.','Single-enabler dependency; preserve access.')));if(g.title==='Return-to-hand payoff'){const list=document.createElement('div');for(const edge of (g.edges||[x])){const k=arc122BounceClass(edge.e,edge.a);if(k)list.append(arc12P(edge.a.name+' · '+({direct:arc12Say('Returns your own card','Direct self-bounce','Direct self-return'),flexible:arc12Say('Can return your card','Flexible bounce','Flexible target scope'),conditional:arc12Say('Requires an additional condition or cost','Conditional bounce','Conditional activation or trigger')}[k])));}box.append(arc12Fold(arc12Say('How supporting cards differ','Enabler classifications','Enabler scope & conditions'),'', [list]));}box.append(arc12Fold(arc12Say('Why these cards work together','Ability evidence','Mechanical evidence'),'', [arc12P(x.a.name+': '+arc122Evidence(x.a,x.e)),arc12P(x.b.name+': '+arc122Evidence(x.b,x.t))]));return box;}
-function arc12OverviewSection(z){const a=arc12Snapshot(z),single=a.groups.filter(g=>g.enablers.length===1),nodes=[arc12P(arc12Say('These are possible ways your cards help each other.','Inferred engine coverage; separate from the construction score.','Heuristic engine topology; separate from construction scoring.'))];for(const g of a.groups)nodes.push(arc121Group(g,'overview'));if(!a.groups.length)nodes.push(arc12P('No supported engine groups detected from saved rules.'));nodes.push(arc121Heading(arc12Say('Possible problems','Potential vulnerabilities','Dependency & conflict coverage')),arc12P(single.length?arc12Say('Only one supporting card was found for: ','Single-enabler dependencies: ','Single-enabler candidate groups: ')+single.map(arc12GroupName).join('; '):'No single-enabler groups detected.'));if(a.conflicts.length)for(const x of a.conflicts)nodes.push(arc12P(x.a.name+' / '+x.b.name+': '+x.reason));else nodes.push(arc12P('No supported conflict patterns detected; coverage is incomplete.'));return arc12Fold(arc12Say('How your cards work together','Strategic engine health','Engine resilience & constraints'),arc12Count(a.groups.length,'engine group','engine groups')+' · '+arc12Count(single.length,'dependency','dependencies')+' · '+arc12Count(a.conflicts.length,'conflict','conflicts'),nodes);}
+function arc12OverviewSection(z){const a=arc12Snapshot(z),single=a.groups.filter(g=>g.enablers.length===1),nodes=[arc12P(arc12Say('These are possible ways your cards help each other.','Inferred engine coverage contributes to the construction score.','Inferred engine relationships contribute to construction scoring.'))];for(const g of a.groups)nodes.push(arc121Group(g,'overview'));if(!a.groups.length)nodes.push(arc12P('No supported engine groups detected from saved rules.'));nodes.push(arc121Heading(arc12Say('Possible problems','Potential vulnerabilities','Dependency & conflict coverage')),arc12P(single.length?arc12Say('Only one supporting card was found for: ','Single-enabler dependencies: ','Single-enabler candidate groups: ')+single.map(arc12GroupName).join('; '):'No single-enabler groups detected.'));if(a.conflicts.length)for(const x of a.conflicts)nodes.push(arc12P(x.a.name+' / '+x.b.name+': '+x.reason));else nodes.push(arc12P('No supported conflict patterns detected; coverage is incomplete.'));return arc12Fold(arc12Say('How your cards work together','Strategic engine health','Engine resilience & constraints'),arc12Count(a.groups.length,'engine group','engine groups')+' · '+arc12Count(single.length,'dependency','dependencies')+' · '+arc12Count(a.conflicts.length,'conflict','conflicts'),nodes);}
 (function(){const old=ux13Overview;ux13Overview=function(root){old(root);const d=state.decks.find(x=>x.id===active),dash=root.querySelector('.overview176');if(d&&dash){dash.querySelector('.arc12Overview')?.remove();const z=deckStats(d);arc124OverviewIntegrate(dash,z,()=>arc12OverviewSection(z));interaction177Bind(dash,d);}};})();
 function arc12Guidance(z){const a=arc12Snapshot(z),nodes=a.groups.map(g=>arc121Group(g,'pilot'));if(!nodes.length)nodes.push(arc12P('No supported engine groups detected from saved rules.'));if(a.conflicts.length)nodes.push(arc12P('Review potential conflicts before committing: '+a.conflicts.slice(0,3).map(x=>x.a.name+' / '+x.b.name).join('; ')));nodes.push(arc12P('Candidate sequences only; check actual rules, costs and timing. Not guaranteed winning lines.'));return arc12Fold(arc12Say('How to use your key interactions','Engine piloting & recovery','Engine sequencing & resilience'),arc12Count(a.groups.length,'candidate engine','candidate engines'),nodes);}
 function arc121Workshop(z){const a=arc12Snapshot(z),nodes=[],counts=new Map(),leaders=new Set((z.leaders||[]).map(c=>c.name));
@@ -1765,8 +1820,51 @@ function arc124AdditionRank(c,z){const e=arc123Effect(c);return Math.min(10,prio
 function arc124Assessment(out,c,z,v){const a=arc123Effect(out),b=arc123Effect(c),delta=arc12Delta(out,c,z,v),good=[],bad=[];const labels={lands:'lands',ramp:arc12Say('extra mana','ramp','mana acceleration'),draw:arc12Say('card access','card draw','draw coverage'),interaction:'interaction',protection:'protection'};for(const k of Object.keys(labels)){if(v.counts[k]>z.counts[k]&&z.counts[k]<z.goals[k])good.push('Improves '+labels[k]);if(v.counts[k]<z.counts[k]&&v.counts[k]<z.goals[k])bad.push('Reduces '+labels[k]);}if(a.net!==null&&b.net!==null&&a.net!==b.net)(b.net>a.net?good:bad).push(arc12Say('Cards gained','Net card advantage','Simple net card delta')+': '+a.net+' → '+b.net);if(arc128Removal(out)>arc128Removal(c))bad.unshift('Loses direct creature removal');if(arc128Removal(c)>arc128Removal(out))good.unshift('Adds direct creature removal');if(arc128Practical(out,z,a.mv)<a.mv)bad.push('Current card has a supported conditional casting discount');const named=g=>arc11Label(g.title).replace(/ \(qualified\)/gi,'')+' · '+g.payoff.name;for(const [items,verb,dest] of [[delta.lost,'May lose',bad],[delta.reduced,'Less support for',bad],[delta.added,'Adds',good],[delta.increased,'More support for',good]])for(const g of items)dest.push(verb+' '+named(g));if(delta.introduced.length)bad.push(delta.introduced.length+' potential conflicts');if(delta.resolved.length)good.push('Resolves detected conflicts');const pa=priority151(out,z),pb=priority151(c,z);if(pb>pa)good.push('Better priority-pattern fit');if(pb<pa)bad.push('Reduced priority-pattern fit');return {good,bad,status:good.length&&bad.length?'mixed':bad.length?'bad':good.length?'good':'neutral',label:good.length&&bad.length?'Mixed impact':bad.length?'Potential drawback':good.length?'Potential improvement':'Review comparable effects'};}
 function arc124Candidate(x,tile,i,out,z){const c=x.c,key=++compareSeq152;compareItems152.set(key,()=>tile(x));const a=arc124Assessment(out,c,z,x.v),price=Number(c.price??c.referencePrice),priceKnown=(c.price!=null||c.referencePrice!=null)&&Number.isFinite(price),d=z.deck151,available=!!c.id&&maxAssign(c,d)>(c.assign?.[d.id]||0);return `<article class="arc124Candidate" data-rank="${i}" data-mv="${Number(c.mv??999)}" data-price="${priceKnown?price:999999}" data-name="${esc(c.name)}" data-date="${Number.isFinite(Date.parse(c.releasedAt))?Date.parse(c.releasedAt):999999999999999}" data-available="${available?1:0}"><button type=button class=arc124Art onclick="openCompare151(this,${key})" aria-label="Compare ${esc(c.name)}">${imageOriginal153(c).replace('loading="lazy" decoding="async"','loading="lazy"')}</button><div><div class=arc124CardTitle>${esc(c.name)}</div><small>${c.id?(available?'Available in collection':'Owned · no spare copy'):'Not owned'} · ${esc(c.manaCost||'')} · MV ${c.mv??'?'}${priceKnown?' · ref. $'+price.toFixed(2):''}</small><p class="arc124Status ${a.status}">${esc(a.label)}</p><p>${esc([...a.good.slice(0,1),...a.bad.slice(0,1)].join(' · ')||'Review costs and effects.')}</p><button type=button onclick="openCompare151(this,${key})">Compare</button><button type=button data-consider="${esc(encodeURIComponent(JSON.stringify({outId:out.id,outName:out.name,inId:c.id||null,sid:c.sid||null,name:c.name,img:c.img,uri:c.uri||null}))) }">Save</button></div></article>`;}
 const arc124BrowserPrefs=new Map();
-function arc124BindBrowser(el,d,out){const browser=el.querySelector('.arc124Browser');if(!browser)return;const key=d.id+'|'+out.id,p=arc124BrowserPrefs.get(key)||{source:'all',sort:'rank'};arc124BrowserPrefs.set(key,p);const apply=()=>{for(const b of browser.querySelectorAll('[data-source]'))b.setAttribute('aria-pressed',String(b.dataset.source===p.source));if(browser.arc6310Apply){browser.arc6310Apply();return;}for(const sec of browser.querySelectorAll('[data-pool]'))sec.hidden=p.source!=='all'&&p.source!==sec.dataset.pool;for(const list of browser.querySelectorAll('.arc124Candidates')){const cards=[...list.querySelectorAll(':scope>.arc124Candidate')];cards.sort((a,b)=>{const key=p.sort.replace(/down$/,''),dir=p.sort.endsWith('down')?-1:1;if(key==='rank')return Number(b.dataset.utility)-Number(a.dataset.utility)||Number(a.dataset.rank)-Number(b.dataset.rank);if(key==='name')return dir*a.dataset.name.localeCompare(b.dataset.name);const x=Number(a.dataset[key]),y=Number(b.dataset[key]),unknown=key==='price'?999999:key==='mv'?999:key==='date'?999999999999999:Infinity;if(x===unknown||y===unknown)return x===y?0:x===unknown?1:-1;return dir*(x-y);});list.append(...cards);}browser.querySelector('.arc124Sort').value=p.sort;};for(const b of browser.querySelectorAll('[data-source]'))b.onclick=()=>{p.source=b.dataset.source;apply()};browser.querySelector('.arc124Sort').onchange=e=>{p.sort=e.target.value;apply()};for(const b of browser.querySelectorAll('[data-consider]')){const item=JSON.parse(decodeURIComponent(b.dataset.consider)),id=item.outId+'|'+(item.inId||item.sid||item.name);const has=()=>!!d.consider124?.some(x=>x.key===id);b.textContent=has()?'Saved':'Save';b.onclick=()=>{const next=has()?(d.consider124||[]).filter(x=>x.key!==id):[...(d.consider124||[]),{...item,key:id}];if(arc124StoreConsidering(d,next)){b.textContent=has()?'Saved':'Save';arc124RefreshConsidering(d);}};}apply();}
-function arc124RefreshConsidering(d){const host=document.querySelector('.arc124Considering');if(!host)return;const body=host.querySelector('.archive1746Body');body.replaceChildren();const items=d.consider124||[];const hint=host.querySelector('summary small');if(hint)hint.textContent=items.length+' saved';for(const x of items){const row=document.createElement('div');row.className='arc124SavedRow';if(x.img){const im=document.createElement('img');im.src=x.img;im.alt=x.name;row.append(im);}const info=document.createElement('div');info.append(arc12P(x.name),arc12P('Replace '+x.outName));row.append(info);const go=document.createElement('button');go.textContent='Review';go.onclick=()=>{if(state.cards.some(c=>c.id===x.outId&&c.assign?.[d.id]))arc124OpenBrowser(x.outId,x.key);else if(x.uri)window.open(x.uri,'_blank','noopener');else alert('Original card is no longer assigned to this deck.');};const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(arc124StoreConsidering(d,d.consider124.filter(y=>y.key!==x.key)))arc124RefreshConsidering(d);};row.append(go,del);body.append(row);}if(!items.length)body.append(arc12P('Save alternatives while browsing. No deck changes are made.'));}
+function arc124BindBrowser(el,d,out){const browser=el.querySelector('.arc124Browser');if(!browser)return;const key=d.id+'|'+out.id,p=arc124BrowserPrefs.get(key)||{source:'all',sort:'rank'};arc124BrowserPrefs.set(key,p);const apply=()=>{for(const b of browser.querySelectorAll('[data-source]'))b.setAttribute('aria-pressed',String(b.dataset.source===p.source));if(browser.arc6310Apply){browser.arc6310Apply();return;}for(const sec of browser.querySelectorAll('[data-pool]'))sec.hidden=p.source!=='all'&&p.source!==sec.dataset.pool;for(const list of browser.querySelectorAll('.arc124Candidates')){const cards=[...list.querySelectorAll(':scope>.arc124Candidate')];cards.sort((a,b)=>{const key=p.sort.replace(/down$/,''),dir=p.sort.endsWith('down')?-1:1;if(key==='rank')return Number(b.dataset.utility)-Number(a.dataset.utility)||Number(a.dataset.rank)-Number(b.dataset.rank);if(key==='name')return dir*a.dataset.name.localeCompare(b.dataset.name);const x=Number(a.dataset[key]),y=Number(b.dataset[key]),unknown=key==='price'?999999:key==='mv'?999:key==='date'?999999999999999:Infinity;if(x===unknown||y===unknown)return x===y?0:x===unknown?1:-1;return dir*(x-y);});list.append(...cards);}browser.querySelector('.arc124Sort').value=p.sort;};for(const b of browser.querySelectorAll('[data-source]'))b.onclick=()=>{p.source=b.dataset.source;apply()};browser.querySelector('.arc124Sort').onchange=e=>{p.sort=e.target.value;apply()};for(const b of browser.querySelectorAll('[data-consider]')){const item=JSON.parse(decodeURIComponent(b.dataset.consider)),id=item.outId+'|'+(item.inId||item.sid||item.name);const has=()=>!!d.consider124?.some(x=>x.key===id);if(!item.inId){arcBindShoppingButton(b,d,item);continue;}b.textContent=has()?'Saved':'Save';b.onclick=()=>{const next=has()?(d.consider124||[]).filter(x=>x.key!==id):[...(d.consider124||[]),{...item,key:id}];if(arc124StoreConsidering(d,next)){b.textContent=has()?'Saved':'Save';arc124RefreshConsidering(d);}};}apply();}
+function arc124RefreshConsidering(d){
+ const host=document.querySelector('.arc124Considering');
+ if(!host)return;
+ const body=host.querySelector('.archive1746Body');
+ body.replaceChildren();
+ const items=d.consider124||[],hint=host.querySelector('summary small');
+ if(hint)hint.textContent=items.length+' saved';
+ for(const item of items){
+  const row=document.createElement('div');
+  row.className='arc124SavedRow';
+  if(item.img){
+   const img=document.createElement('img');
+   img.src=item.img;
+   img.alt=item.name;
+   img.loading='lazy';
+   row.append(img);
+  }
+  const info=document.createElement('div');
+  info.append(arc12P(item.name),arc12P(item.outId?'Potential swap for '+item.outName:'Potential addition'));
+  if(!item.inId){
+   const button=arc622Button('Add to Shopping List');
+   arcBindShoppingButton(button,d,item);
+   info.append(button);
+  }
+  row.append(info);
+  const review=arc622Button('Review',()=>{
+   if(item.outId&&state.cards.some(c=>c.id===item.outId&&c.assign?.[d.id])){
+    arc124OpenBrowser(item.outId,item.key);
+   }else{
+    const card=document.createElement('div');
+    card.innerHTML=universal178Slot(item,true);
+    arc124Popup(card,item.name);
+   }
+  });
+  const remove=arc622Button('Remove plan',()=>{
+   if(!arc124StoreConsidering(d,items.filter(x=>x.key!==item.key)))return;
+   arcRefreshShoppingButtons(d);
+   arc124RefreshConsidering(d);
+  });
+  row.append(review,remove);
+  body.append(row);
+ }
+ if(!items.length)body.append(arc12P('Save a potential addition or replacement to review here.'));
+}
 function arc124OverviewIntegrate(dash,z,q){const a=arc12Snapshot(z),single=a.groups.filter(g=>g.enablers.length===1),box=document.createElement('section');box.className='arc124Summary arc124Overview';const h=arc121Heading(arc12Say('How your deck works','Strategic strengths & risks','Strategic resilience'));box.append(h);if(a.groups.length){const g=a.groups[0];box.append(arc12P(arc11Label(g.title)+' · '+g.enablers.length+' candidate supporting cards'));}if(single.length)box.append(arc12P(single.length+' potential single-enabler dependencies'));if(a.conflicts.length)box.append(arc12P(a.conflicts.length+' potential mechanical conflicts'));if(!a.groups.length)box.append(arc12P('No supported strategic engine detected from saved rules.'));const btn=document.createElement('button');btn.textContent='Explore detailed assessment';btn.onclick=()=>arc124Popup(q,'Strategic assessment');box.append(btn);dash.append(box);}
 function arc124Popup(node,title){if(typeof node==='function')node=node();const dialog=document.createElement('dialog');dialog.className='compare151 arc124Detail';const head=document.createElement('h2');head.textContent=title;const close=document.createElement('button');close.textContent='×';close.setAttribute('aria-label','Close details');close.onclick=()=>dialog.close();const row=document.createElement('div');row.className='popupHead131';close.className='close131';row.append(head,close);dialog.append(row,node);node.open=true;const d=state.decks.find(x=>x.id===active);if(d)interaction177Bind(node,d);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();dialog.scrollTop=0;}
 function arc124PrimerIntegrate(b,z,q){const a=arc12Snapshot(z),stage=t=>[...b.querySelectorAll('.primer175Stage')].find(n=>n.querySelector('summary')?.textContent.toLowerCase().includes(t));const mid=stage('midgame'),rec=stage('recovery');if(a.groups.length&&mid){const g=a.groups[0],p=arc12P(arc12Say('Focus on: ','Prioritize: ','Priority interaction: ')+g.edge.a.name+' with '+g.payoff.name+' when the costs and conditions are satisfied.');mid.append(p);const btn=document.createElement('button');btn.textContent=arc12Say('See how to use these cards','Explore gameplay steps','Inspect conditional sequencing');btn.onclick=()=>arc124Popup(q,'Gameplay details');mid.append(btn);}if(rec){const single=a.groups.filter(g=>g.enablers.length===1);if(single.length)rec.append(arc12P('Preserve access to '+single.slice(0,3).map(g=>g.enablers[0].name).join(', ')+'. No alternative supporting cards detected for these payoffs.'));if(a.conflicts.length)rec.append(arc12P('Review '+a.conflicts.length+' potential mechanical conflicts in Combos.'));}for(const el of b.querySelectorAll('.primer177Local,.primer173Rules'))el.remove();for(const p of [...b.querySelectorAll(':scope>p')])if(/Detected strategy signals|These signals suggest/.test(p.textContent))p.remove();}
@@ -1851,9 +1949,17 @@ function arc125Utility(out,c,z,v){const adding=!out;out=out||{name:"",rules:"",t
  for(const k of Object.keys(roleNames)){const target=Math.max(1,z.goals[k]||1),before=z.counts[k]||0,after=v.counts[k]||0;const fit=n=>k==='lands'?-Math.abs(n-target)/target:Math.min(n,target)/target;add(roleNames[k]+' coverage',(fit(after)-fit(before))*24);}
  add(arc12Say('Your preferred strategy','Strategy fit','Priority-pattern alignment'),Math.max(-12,Math.min(12,priority151(c,z)-(adding?0:priority151(out,z)))));
  add('Direct creature removal',arc128Removal(c)-arc128Removal(out));add('Engine groups',5*(d.added.length-d.lost.length));add('Engine support',2*(d.increased.length-d.reduced.length));add('Mechanical conflicts',7*(d.resolved.length-d.introduced.length));
+ const beforeCombos=arcComboEvidence(z),afterCombos=arcComboEvidence(v);
+ if(beforeCombos&&afterCombos){
+  add('Documented combo packages',arcComboImpact(beforeCombos,afterCombos));
+ }
+ add('Strategic support',Math.max(-6,Math.min(6,
+  arc12Snapshot(v).matches.filter(edge=>edge.category==='support').length-
+  arc12Snapshot(z).matches.filter(edge=>edge.category==='support').length)));
+ add('Potential synergy chains',Math.max(-8,Math.min(8,arc12Snapshot(v).chains.length-arc12Snapshot(z).chains.length)));
  if(!adding&&a.mv!=null&&b.mv!=null&&!roles(out).lands&&!roles(c).lands)add('Mana investment',Math.max(-4,Math.min(4,(arc128Practical(out,z,a.mv)-arc128Practical(c,z,b.mv))*1.5)));
  if(a.known&&b.known){if(a.net!=null&&b.net!=null)add('Net card advantage',Math.max(-10,Math.min(10,(b.net-a.net)*3)));else if(a.fixed!=null&&b.fixed!=null)add('Draw quantity',Math.max(-5,Math.min(5,(b.fixed-a.fixed)*1.5)));if(a.repeatable!==b.repeatable)add('Repeatable draw candidate',b.repeatable?1:-1);if(!!a.discount.length!==!!b.discount.length)add('Conditional casting discount',b.discount.length?1:-1);}
- const total=Math.round(parts.reduce((n,x)=>n+x.n,0)*10)/10;return {total,parts,complete:(adding||a.known)&&b.known};}
+ const total=Math.round(parts.reduce((n,x)=>n+x.n,0)*10)/10;return {total,parts,complete:(adding||a.known)&&b.known&&!!beforeCombos&&!!afterCombos};}
 function arc125UtilityText(n){return (n>0?'+':'')+n.toFixed(1).replace(/\.0$/,'');}
 function arc125UtilityHTML(u){const cls=u.total>0?'good':u.total<0?'bad':'neutral';return '<span class="arc125Utility '+cls+'">'+esc(arc125UtilityText(u.total))+' utility</span>';}
 const arc125CandidateBase=arc124Candidate;arc124Candidate=function(x,tile,i,out,z){const u=arc125Utility(out,x.c,z,x.v),html=arc125CandidateBase(x,tile,i,out,z);return html.replace('data-rank=', 'data-utility="'+u.total+'" data-rank=').replace('<p class="arc124Status', '<p>'+arc125UtilityHTML(u)+(u.complete?'':' · limited evidence')+'</p><p class="arc124Status');};
@@ -2532,8 +2638,24 @@ html body dialog .arc124Browser article.arc6310AssignedCard>p{display:block!impo
 html body dialog .arc124Browser article.arc6310AssignedCard[hidden]{display:none!important;}
 #arc6311Loader{position:fixed;inset:0;z-index:2147483646;background:rgba(12,13,19,.91);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;color:#eee8da;gap:12px;}
 #arc6311Loader[hidden]{display:none!important;}#arc6311Loader h2{color:var(--loadingAccent,#e1c18a);font-family:var(--arcTitleFont,Georgia);margin:8px 0;}
-.arc6311Orbit{position:relative;width:116px;height:116px;animation:arc6311Spin 5s linear infinite;}.arc6311Orbit img{position:absolute;width:34px;height:34px;animation:arc6311Counter 5s linear infinite;}
-@keyframes arc6311Spin{to{transform:rotate(360deg)}}@keyframes arc6311Counter{to{transform:rotate(-360deg)}}@media(prefers-reduced-motion:reduce){.arc6311Orbit,.arc6311Orbit img{animation:none!important;}}
+.arc6311Orbit{
+ position:relative;display:grid;place-items:center;width:132px;height:132px;
+ animation:arc6311Spin 5s linear infinite;
+}
+.arc6311Mana{display:grid;place-items:center;width:1em;height:1em;font-size:36px;line-height:1;}
+#arc6311Loader .arc6311Mana img{margin:0!important;}
+.arc6311Orbit[data-mode="orbit"] .arc6311Mana{
+ position:absolute;margin:-.5em 0 0 -.5em;animation:arc6311Counter 5s linear infinite;
+}
+.arc6311Orbit[data-mode="solo"] .arc6311Mana{font-size:82px;}
+.arc6311Orbit[data-colorless] .arc6311Mana{
+ border-radius:50%;background:#c4ccd4;color:#181d24;box-shadow:0 0 22px #bccbd75c;
+}
+@keyframes arc6311Spin{to{transform:rotate(360deg)}}
+@keyframes arc6311Counter{to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){
+ .arc6311Orbit,.arc6311Orbit[data-mode="orbit"] .arc6311Mana{animation:none;}
+}
 #arc6311Progress{font-size:13px;color:#eee8da;}#arc6311Refresh{margin:8px 0;width:100%;}#arc6311Status{font-size:12px;margin:4px 0;color:var(--apText,inherit);}
 </style>
 <script id="arc6311Lifecycle">
@@ -2543,7 +2665,10 @@ const arc6311BaseStats=deckStats,arc6311BaseRender=render,arc6311BaseNavigate=na
 const arc6311Stats=new Map(),arc6311Scores=new Map(),arc6311Paths=new Map();
 function arc6311Fingerprint(){return JSON.stringify({...state,decks:state.decks.map(arcAnalysisDeck)});}
 function arc6311Sync(force=false){const next=arc6311Fingerprint();if(force||next!==arc6311Revision){arc6311Revision=next;arc6311Generation++;arc6311WarmToken++;arc6311Stats.clear();arc6311Scores.clear();arc6311Paths.clear();arcInputs=null;arcLookup16=null;return true;}return false;}
-function arc6311Baseline(d){if(!arc6311Stats.has(d.id))arc6311Stats.set(d.id,arc6311BaseStats(d));return arc6311Stats.get(d.id);}
+function arc6311Baseline(d){
+ if(!arc6311Stats.has(d.id))arc6311Stats.set(d.id,arc6311BaseStats(d));
+ return arcApplyDeckScore(arc6311Stats.get(d.id));
+}
 function arc6311Baselines(){arc6311Sync();return new Map(state.decks.map(d=>[d.id,arc6311Baseline(d)]));}
 function arcScoreKey15(d,out,c){return JSON.stringify([d.id,out?.id||out?.sid||out?.name,c.id||c.sid||c.name]);}
 function arcStoreScore15(key,score){
@@ -2560,28 +2685,97 @@ function arc6311Score(d,out,c,z){
 }
 // Reuse baseline stats for render only; transaction validators still use fresh deckStats.
 render=function(){arc6311Sync();const original=deckStats;deckStats=function(d,extra=null,cut=null){return !extra&&!cut?arc6311Baseline(d):arc6311BaseStats(d,extra,cut);};try{arc6311BaseRender();}finally{deckStats=original;}arc6311Controls();};
-function arc6311Controls(){const root=document.getElementById('deckIntel');if(!root||!active)return;let btn=document.getElementById('arc6311Refresh'),status=document.getElementById('arc6311Status');if(!btn){btn=document.createElement('button');btn.id='arc6311Refresh';btn.textContent='Refresh deck intelligence';btn.onclick=()=>arc6311Enter(active,true);status=document.createElement('p');status.id='arc6311Status';status.setAttribute('role','status');root.append(btn,status);}status.textContent='Saved assigned comparisons are available through Deck Workshop.';}
+function arc6311Controls(){const root=document.getElementById('deckIntel');if(!root||!active)return;let btn=document.getElementById('arc6311Refresh'),status=document.getElementById('arc6311Status');if(!btn){btn=document.createElement('button');btn.id='arc6311Refresh';btn.textContent='Refresh deck intelligence';btn.onclick=()=>arc6311Enter(active,true);status=document.createElement('p');status.id='arc6311Status';status.setAttribute('role','status');root.append(btn,status);}status.textContent=comboIndex222?'Detailed synergies and documented combos are included in the score.':
+ 'Provisional score · documented combo index unavailable. Use Refresh deck intelligence to retry.';}
 const arc6311Yield=()=>new Promise(r=>setTimeout(r,0));
-function arc6311Overlay(d,z){let node=document.getElementById('arc6311Loader');if(!node){node=document.createElement('div');node.id='arc6311Loader';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.append(node);}node.replaceChildren();node.hidden=false;node.style.setProperty('--loadingAccent',palette134(d)[0]);const orbit=document.createElement('div');orbit.className='arc6311Orbit';let colors=[...new Set((z?.leaders||[]).flatMap(c=>c.identity||[]))];if(!colors.length&&d.format!=='Commander')colors=[...new Set(state.cards.filter(c=>c.assign?.[d.id]>0).flatMap(c=>c.identity||[]))];if(!colors.length)colors=['C'];if(colors.length===1)colors.push(colors[0]);colors.forEach((c,i)=>{const img=universal178Icon(c);img.style.left=(41+39*Math.sin(i*2*Math.PI/colors.length))+'px';img.style.top=(41-39*Math.cos(i*2*Math.PI/colors.length))+'px';orbit.append(img);});const title=document.createElement('h2');title.textContent=d.name;const progress=document.createElement('p');progress.id='arc6311Progress';progress.textContent='Preparing deck intelligence…';node.append(orbit,title,progress);return node;}
+function arc6311Overlay(d){
+ let node=document.getElementById('arc6311Loader');
+ if(!node){
+  node=document.createElement('div');
+  node.id='arc6311Loader';
+  node.setAttribute('role','status');
+  node.setAttribute('aria-live','polite');
+  document.body.append(node);
+ }
+ node.replaceChildren();
+ node.hidden=false;
+ node.style.setProperty('--loadingAccent',palette134(d)[0]);
+
+ // Use the same ordered deck colors as the rest of the deck UI.
+ const colors=[...manaKey135(d)];
+ const orbit=document.createElement('div');
+ orbit.className='arc6311Orbit';
+ orbit.dataset.mode=colors.length===1?'solo':'orbit';
+ orbit.setAttribute('aria-hidden','true');
+ if(colors[0]==='C')orbit.dataset.colorless='';
+ colors.forEach((color,index)=>{
+  const marker=document.createElement('span');
+  marker.className='arc6311Mana';
+  if(colors.length>1){
+   const angle=index*2*Math.PI/colors.length;
+   marker.style.left=(50+34*Math.sin(angle))+'%';
+   marker.style.top=(50-34*Math.cos(angle))+'%';
+  }
+  const icon=universal178Icon(color);
+  if(color==='C')icon.onerror=()=>icon.replaceWith(document.createTextNode('◇'));
+  marker.append(icon);
+  orbit.append(marker);
+ });
+
+ const title=document.createElement('h2');
+ title.textContent=d.name;
+ const progress=document.createElement('p');
+ progress.id='arc6311Progress';
+ progress.textContent='Preparing deck intelligence…';
+ node.append(orbit,title,progress);
+ return node;
+}
 let arc6311Entry=0;
 let arcDB, arcInputs, arcLookup16;
 function arcDatabase(){
  if(!arcDB)arcDB=new Promise(resolve=>{
-  try{const req=indexedDB.open('arcane-assigned-analysis-13',1);
+  try{const req=indexedDB.open('arcane-assigned-bounded-172',1);
    req.onupgradeneeded=()=>req.result.createObjectStore('pairs');
    req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>resolve(null);
   }catch{resolve(null);}
  });
  return arcDB;
 }
+// Fixed-size slots put a global ceiling on comparison payloads across decks.
+function arcSlot172(key){
+ let hash=2166136261;
+ for(let i=0;i<key.length;i++)hash=Math.imul(hash^key.charCodeAt(i),16777619);
+ const checkpoint=key.startsWith('["deck-preparation-172",');
+ return (checkpoint?'checkpoint-':'pair-')+((hash>>>0)%(checkpoint?64:256));
+}
 async function arcDisk(key,value){
- const db=await arcDatabase();if(!db)return null;
+ // Large results still go through the full evaluator and can be reviewed.
+ const encoded=value?JSON.stringify({key,value}):null;
+ if(encoded&&encoded.length>16384)return false;
+ const db=await arcDatabase();if(!db)return false;
  return new Promise(resolve=>{
-  try{const tx=db.transaction('pairs',value?'readwrite':'readonly'),store=tx.objectStore('pairs');
-   const req=value?store.put(value,key):store.get(key);
-   tx.oncomplete=()=>resolve(value?true:req.result);tx.onerror=tx.onabort=()=>resolve(null);
-  }catch{resolve(null);}
+  try{
+   const tx=db.transaction('pairs',value?'readwrite':'readonly'),store=tx.objectStore('pairs'),slot=arcSlot172(key);
+   const req=value?store.put(encoded,slot):store.get(slot);
+   tx.oncomplete=()=>{
+    if(value){resolve(true);return;}
+    try{const entry=JSON.parse(req.result);resolve(entry?.key===key?entry.value:null);}
+    catch{resolve(null);}
+   };
+   tx.onerror=tx.onabort=()=>resolve(false);
+  }catch{resolve(false);}
  });
+}
+let arcLegacyCleanup172=false;
+function arcClearLegacy172(){
+ if(arcLegacyCleanup172||!confirm('Clear the old saved swap comparisons? Your collection and decks will be kept.'))return;
+ arcLegacyCleanup172=true;
+ try{
+  const request=indexedDB.deleteDatabase('arcane-assigned-analysis-13');
+  request.onblocked=()=>alert('Close other Arcane Archive tabs and leave this tab open to finish cleanup.');
+  request.onsuccess=()=>{arcLegacyCleanup172=false;alert('Old swap comparisons cleared. Check Chrome in iPhone Storage.');};
+  request.onerror=()=>{arcLegacyCleanup172=false;alert('Could not clear the old swap comparisons.');};
+ }catch{arcLegacyCleanup172=false;alert('Browser storage is unavailable.');}
 }
 async function arcDigest(value){
  const bytes=new TextEncoder().encode(JSON.stringify(value));
@@ -2589,7 +2783,7 @@ async function arcDigest(value){
  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
 }
 function arcAnalysisDeck(d){
- const {icon,appearance153,...inputs}=d;return inputs;
+ const {icon,appearance153,consider124,...inputs}=d;return inputs;
 }
 function arcDependencies(){
  if(!arcInputs)arcInputs=(async()=>{
@@ -2610,7 +2804,7 @@ function arcUnpack(record,job){
  return {du:record.du,results:record.results.map(([id,fill,su])=>({a:job.decks.get(id),fill:job.cards.get(fill)||null,su})),coverage:record.coverage.map(st=>({...st,a:job.decks.get(st.a)}))};
 }
 function arcPairStamp15(deps,d,c){
- return JSON.stringify([deps.shared,deps.byDeck.get(d.id),deps.byCard.get(c.id),state.decks.filter(a=>c.assign?.[a.id]>0).map(a=>deps.byDeck.get(a.id))]);
+ return JSON.stringify(['synergy-combos-173',comboIndex222?.version??null,deps.shared,deps.byDeck.get(d.id),deps.byCard.get(c.id),state.decks.filter(a=>c.assign?.[a.id]>0).map(a=>deps.byDeck.get(a.id))]);
 }
 async function arcReuseExchange15(deps,c,out,d,baselines,alive){
  const destinationKey=arcScoreKey15(d,out,c), zb=baselines.get(d.id);
@@ -2662,64 +2856,130 @@ async function arc6311Evaluate(c,out,d,alive,baselines,preparation=null){
  if(!current())return null;
  const data=await arc639Evaluate(c,out,d,current,snapshots);
  if(!current())return null;
- if(data&&!data.coverage.some(item=>item.failed)){
+ if(data&&comboIndex222&&!data.coverage.some(item=>item.failed)){
   const saved=await arcDisk(slot,{stamp,data:arcPacked(data)});
-  if(preparation){preparation.saved=!!saved;preparation.storageFailed=!saved;}
+  if(preparation)preparation.saved=!!saved;
  }
  return current()?data:null;
 }
-// Persist each comparison individually and keep only counts during deck entry.
-async function arcPrepareDeck170(d,progress,alive){
- const z=arc6311Baseline(d);
- const snapshots=new Map([[d.id,z]]);
- const cuts=arc622Cuts(d,z);
- const assigned=state.cards.filter(c=>c.metaReady&&!arc637Free(c,d)&&state.decks.some(other=>other!==d&&c.assign?.[other.id]>0));
- let total=0;
- for(const out of cuts)for(const c of assigned)if(arcWorkshopLegal170(c,z,d,out))total++;
- if(!total)return 'Deck intelligence ready · no eligible assigned comparisons.';
- if(!await arcDatabase()||!alive())return 'Saved preparation unavailable · use Deck Workshop to compare cards.';
- const deps=await arcDependencies();
- const stamp=await arcDigest(arc6311Revision);
- const marker=JSON.stringify(['deck-preparation-170',d.id]);
- if(!alive())return '';
- const complete=await arcDisk(marker);
- if(!alive())return '';
- if(complete?.stamp===stamp&&complete.total===total)return 'Deck intelligence ready · '+total+' saved comparisons.';
- let finished=0, saved=0, lastPaint=performance.now();
- for(const out of cuts){
-  for(const c of assigned){
-   if(!alive())return '';
-   if(!arcWorkshopLegal170(c,z,d,out))continue;
-   for(const source of state.decks){
-    if(c.assign?.[source.id]>0&&!snapshots.has(source.id))snapshots.set(source.id,arc6311Baseline(source));
-   }
-   const preparation={deps,saved:false,storageFailed:false};
-   const data=await arc6311Evaluate(c,out,d,alive,snapshots,preparation);
-   if(!alive())return '';
-   if(preparation.storageFailed)return 'Comparison storage is full or unavailable · use Deck Workshop to continue.';
-   if(data&&preparation.saved)saved++;
-   finished++;
-   if(finished===total||performance.now()-lastPaint>=75){
-    progress.textContent='Assigned comparisons checked: '+finished+' / '+total+' · '+saved+' saved';
-    await arc6311Yield();
-    lastPaint=performance.now();
-   }
+// Use the same combo matches for the current deck and projected Workshop changes.
+function arcDeckCombos(z){
+ if(!comboIndex222)return null;
+ if(z.arcDocumentedCombos?.db===comboIndex222)return z.arcDocumentedCombos;
+ const d=z.deck151, commanders=d.format==='Commander'?z.leaders:[];
+ const leaderNames=new Set(commanders.map(c=>combo173Norm(c.name)));
+ const remainingLeaders=new Set(leaderNames);
+ const main=[];
+ for(const {c,n} of z.rows){
+  const name=combo173Norm(c.name);
+  const quantity=n-Number(remainingLeaders.delete(name));
+  if(quantity>0)main.push({card:c.name,quantity});
+ }
+ const payload={main,commanders:commanders.map(c=>({card:c.name,quantity:1}))};
+ return z.arcDocumentedCombos=arcComboMatches(d,payload,z.rows.map(r=>r.c),commanders);
+}
+function arcComboEvidence(z){
+ const match=arcDeckCombos(z);
+ if(!match)return null;
+ if(match.evidence)return match.evidence;
+ // Multiple Spellbook variants can describe the same card package.
+ const evidence=new Map();
+ const add=(variant,status)=>{
+  const key=JSON.stringify(variant[1].map(([id,count,lead])=>[id,count,!!lead]).sort((a,b)=>a[0]-b[0]));
+  if(!evidence.has(key))evidence.set(key,{variant,status});
+ };
+ for(const variant of match.complete)add(variant,'present');
+ for(const variant of match.conditional)add(variant,'conditional');
+ for(const [variant] of match.near)add(variant,'one away');
+ return match.evidence=evidence;
+}
+function arcComboCandidatePriority(c,z){
+ const match=arcDeckCombos(z);
+ if(!match)return 0;
+ if(!match.missingNames)match.missingNames=new Set(match.near.map(([,name])=>match.norm(name)));
+ return match.missingNames.has(match.norm(c.name))?12:0;
+}
+const arcComboWeights={'present':4,'conditional':1,'one away':0};
+function arcComboImpact(before,after){
+ if(!before||!after)return 0;
+ let change=0;
+ for(const [key,{status}] of after)change+=arcComboWeights[status]-(arcComboWeights[before.get(key)?.status]||0);
+ for(const [key,{status}] of before)if(!after.has(key))change-=arcComboWeights[status];
+ return change;
+}
+function arcApplyDeckScore(z){
+ if(!z.arcScoreInputs)z.arcScoreInputs={construction:z.score,combo:null,ready:false};
+ const input=z.arcScoreInputs;
+ if(input.ready&&input.combo===comboIndex222)return z;
+ const s=arc12Snapshot(z),payoffCount=new Set(s.groups.map(g=>g.payoff.name)).size;
+ const size=Math.max(1,s.pool.length);
+ const engineCoverage=payoffCount/size;
+ const support=s.matches.reduce((total,edge)=>total+(edge.category==='support'?.15:.5),0)/size;
+ const chains=s.chains.length/size;
+ const conflicts=s.conflicts.length/size;
+ const synergy=Math.tanh(3*engineCoverage+support+chains-conflicts)*20;
+ const combos=arcComboEvidence(z);
+ const comboValue=combos?[...combos.values()].reduce((sum,{status})=>sum+arcComboWeights[status],0):0;
+ z.score=Math.round(Math.max(0,Math.min(100,input.construction*.8+synergy+10*Math.tanh(comboValue/12))));
+ input.combo=comboIndex222;
+ input.ready=true;
+ return z;
+}
+const arcSharedPrimer=arc124PrimerIntegrate;
+arc124PrimerIntegrate=function(body,z,guidance){
+ arcSharedPrimer(body,z,guidance);
+ const combos=arcDeckCombos(z);
+ const details=arc12P(combos
+  ? combos.complete.length+' documented matches with all named cards · '+combos.conditional.length+' conditional · '+combos.near.length+' one card away. Review requirements before playing a combo.'
+  : 'Documented combos are unavailable. The Primer uses the synergies found in your saved deck.');
+ const items=[details];
+ if(combos){
+  const highlighted=[...combos.complete.slice(0,3),...combos.conditional.slice(0,2)];
+  for(const variant of highlighted){
+   const names=variant[1].map(([id])=>combos.db.cards[id][0]);
+   const outcome=variant[6].map(id=>combos.db.features[id]).join(', ');
+   items.push(arc12P(names.join(' + ')+' · '+outcome+(variant[4]?' · Additional requirements':'')+'.'));
+  }
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='Review combo matches';
+  button.onclick=()=>window.archive1712Go('combo172');
+  items.push(button);
+ }
+ body.append(arc12Fold('Documented combo routes','Commander Spellbook',items));
+};
+const arcCutWithoutCombos=arc124CutAssess;
+arc124CutAssess=function(c,z){
+ const result=arcCutWithoutCombos(c,z),match=arcDeckCombos(z),combos=arcComboEvidence(z);
+ if(!match||!combos)return result;
+ const analysis=arc12Snapshot(z);
+ const redundant=z.rows.filter(r=>r.c.name===c.name).reduce((count,r)=>count+r.n,0)>1;
+ if(!redundant){
+  const edges=analysis.matches.filter(edge=>edge.a.name===c.name||edge.b.name===c.name);
+  const chains=analysis.chains.filter(chain=>[chain.x,chain.y].some(edge=>edge?.a.name===c.name||edge?.b.name===c.name));
+  result.adjustment-=Math.min(8,edges.length*.5+chains.length);
+ }
+ const key=match.norm(c.name),copies=match.counts.get(key)||0;
+ let impact=0;
+ for(const {variant,status} of combos.values()){
+  if(variant[1].some(([id,qty])=>match.norm(match.db.cards[id][0])===key&&qty===copies)){
+   impact+=arcComboWeights[status];
   }
  }
- if(!alive())return '';
- if(saved===total){
-  const marked=await arcDisk(marker,{stamp,total});
-  return marked?'Deck intelligence ready · '+saved+' saved comparisons.':'Comparisons saved · deck summary could not be saved.';
+ if(impact>0){
+  result.adjustment-=Math.min(16,impact);
+  result.reason='Removing this copy breaks a documented combo package.';
  }
- return saved+' of '+total+' assigned comparisons saved · incomplete results can be retried in Deck Workshop.';
-}
+ return result;
+};
+
 async function arc6311Enter(id,force=false){
  const d=state.decks.find(deck=>deck.id===id);if(!d)return arc6311BaseNavigate(id);
  arc6311Sync(force);
  const serial=++arc6311Entry, generation=arc6311Generation;
  let skipped=false, entering=false;
  const alive=()=>serial===arc6311Entry&&generation===arc6311Generation&&!skipped;
- const overlay=arc6311Overlay(d,{leaders:Object.values(d.leaders||{}).filter(c=>c?.identity)});
+ const overlay=arc6311Overlay(d);
  const progress=overlay.querySelector('#arc6311Progress');
  const enter=message=>{
   if(entering||serial!==arc6311Entry)return;
@@ -2736,15 +2996,21 @@ async function arc6311Enter(id,force=false){
  try{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   if(!alive())return;
-  progress.textContent='Checking saved deck analysis…';
-  const message=await arcPrepareDeck170(d,progress,alive);
-  if(alive())enter(message);
+  progress.textContent='Preparing synergies and documented combos…';
+  try{await combo176Index();}catch{/* The score remains provisional until a retry succeeds. */}
+  if(!alive())return;
+  const z=arc6311Baseline(d);
+  enter(arcDeckCombos(z)?'Detailed synergies and documented combos are included in the score.':
+   'Provisional score · documented combo index unavailable. Use Refresh deck intelligence to retry.');
  }catch(error){
   console.warn('Deck preparation interrupted',error);
   if(alive())enter('Preparation interrupted · continue in Deck Workshop.');
  }finally{if(serial===arc6311Entry)overlay.hidden=true;}
 }
 navigate16=function(id){if(state.decks.some(d=>d.id===id))return arc6311Enter(id);arc6311Entry++;const node=document.getElementById('arc6311Loader');if(node)node.hidden=true;arc6311WarmToken++;return arc6311BaseNavigate(id);};
+deckStats=function(d,extra=null,cut=null){
+ return extra||cut?arc6311BaseStats(d,extra,cut):arc6311Baseline(d);
+};
 arc6311Sync();arc6311Controls();
 </script>
 <dialog id="refreshPrompt14" aria-labelledby="refreshTitle14"><h2 id="refreshTitle14">Whoa there, partner!</h2><p id="refreshInfo14"></p><p>Are you sure you want to refresh your card data?</p><form method="dialog"><button value="no" autofocus>No</button> <button value="yes" class="primary">Yes</button></form></dialog>
@@ -2761,6 +3027,160 @@ function confirmRefresh14(count){
  dialog.returnValue='no';
  document.getElementById('refreshInfo14').textContent='You have '+count+' unique card printing'+(count===1?'':'s')+' to refresh. Estimated time: '+refreshRange14(Math.ceil(count/75))+'. Connection speed can affect the wait.';
  return new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='yes'),{once:true});dialog.showModal();});
+}
+</script>
+<style>
+.arcShoppingActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.arcShoppingActions a{display:inline-flex;align-items:center;min-height:44px}
+#arcShoppingList textarea{width:100%;font-size:16px}
+.arcShoppingItems{display:grid;gap:10px;margin-top:12px}
+.arcShoppingItem{display:flex;gap:12px;padding:12px;border:1px solid var(--secondary154);border-radius:12px}
+.arcShoppingItem img{flex:0 0 62px;width:62px;align-self:flex-start;border-radius:5px}
+.arcShoppingItem div{min-width:0;overflow-wrap:anywhere}
+.arcShoppingItem h3,.arcShoppingItem p{margin:0 0 6px}
+.arcShoppingItem button{min-height:44px}
+</style>
+<script id="arcShoppingListFeature">
+function arcConsideringKey(item){
+ return (item.outId||'add')+'|'+(item.inId||item.sid||item.name);
+}
+
+function arcShoppingButtonLabel(button,d,key){
+ const inList=!!d.consider124?.some(item=>item.key===key&&item.shopping);
+ button.textContent=inList?'On Shopping List':'Add to Shopping List';
+ button.setAttribute('aria-pressed',String(inList));
+}
+
+function arcBindShoppingButton(button,d,item){
+ const key=arcConsideringKey(item);
+ button.dataset.shoppingDeck=d.id;
+ button.dataset.shoppingKey=key;
+ arcShoppingButtonLabel(button,d,key);
+ button.onclick=()=>{
+  const items=d.consider124||[],saved=items.find(x=>x.key===key);
+  const next=saved?items.map(x=>x===saved?{...x,shopping:!x.shopping}:x):
+   [...items,{...item,key,shopping:true}];
+  if(!arc124StoreConsidering(d,next))return;
+  arcRefreshShoppingButtons(d);
+  arc124RefreshConsidering(d);
+ };
+}
+
+function arcRefreshShoppingButtons(d){
+ for(const button of document.querySelectorAll('[data-shopping-deck]')){
+  if(button.dataset.shoppingDeck===d.id)arcShoppingButtonLabel(button,d,button.dataset.shoppingKey);
+ }
+}
+
+function arcShoppingEntries(){
+ const entries=new Map();
+ for(const deck of state.decks){
+  for(const item of deck.consider124||[]){
+   if(!item.shopping||item.inId||!item.name?.trim())continue;
+   const name=item.name.replace(/\s+/g,' ').trim();
+   const key=name.normalize('NFC').replaceAll('’',"'").toLowerCase();
+   if(!entries.has(key))entries.set(key,{key,name,img:item.img,plans:[],decks:new Set()});
+   const entry=entries.get(key);
+   entry.plans.push({deck,item});
+   entry.decks.add(deck.id);
+  }
+ }
+ return [...entries.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+function arcShoppingText(entries){
+ return entries.map(entry=>entry.decks.size+' '+entry.name).join('\n');
+}
+
+function arcRemoveShoppingEntry(entry){
+ const previous=new Map();
+ for(const {deck} of entry.plans){
+  if(previous.has(deck))continue;
+  previous.set(deck,deck.consider124);
+  const keys=new Set(entry.plans.filter(plan=>plan.deck===deck).map(plan=>plan.item.key));
+  deck.consider124=deck.consider124.map(item=>keys.has(item.key)?{...item,shopping:false}:item);
+ }
+ try{
+  localStorage.setItem('arcane-v1',JSON.stringify(state));
+ }catch{
+  for(const [deck,items] of previous)deck.consider124=items;
+  alert('Could not save the Shopping List. Export a backup.');
+  return false;
+ }
+ for(const deck of previous.keys())arcRefreshShoppingButtons(deck);
+ const current=state.decks.find(deck=>deck.id===active);
+ if(current&&previous.has(current))arc124RefreshConsidering(current);
+ return true;
+}
+
+function arcOpenShoppingList(){
+ toggleNav16(false);
+ open('<h2>Shopping List</h2><section id="arcShoppingList"></section>');
+ arcRenderShoppingList($('arcShoppingList'));
+}
+
+function arcRenderShoppingList(host){
+ const entries=arcShoppingEntries();
+ host.replaceChildren();
+ if(!entries.length){
+  host.append(arc12P('Add a card from Potential Replacements or Recommended Additions in Deck Workshop.'));
+  return;
+ }
+ const actions=document.createElement('div');
+ actions.className='arcShoppingActions';
+ const exportText=document.createElement('textarea');
+ exportText.readOnly=true;
+ exportText.rows=5;
+ exportText.value=arcShoppingText(entries);
+ exportText.setAttribute('aria-label','Mana Pool wishlist text');
+ const preview=document.createElement('details'),summary=document.createElement('summary');
+ summary.textContent='View paste-ready text';
+ preview.append(summary,exportText);
+ const status=arc12P('');
+ status.setAttribute('role','status');
+ const copy=arc622Button('Copy for Mana Pool',async()=>{
+  try{
+   await navigator.clipboard.writeText(exportText.value);
+   status.textContent='Copied. Paste your list into Mana Pool and choose Optimize Price.';
+  }catch{
+   preview.open=true;
+   exportText.focus();
+   exportText.select();
+   status.textContent='Copy the selected text, then paste it into Mana Pool.';
+  }
+ });
+ const manaPool=document.createElement('a');
+ manaPool.href='https://manapool.com/add-deck';
+ manaPool.target='_blank';
+ manaPool.rel='noopener noreferrer';
+ manaPool.textContent='Open Mana Pool Mass Entry';
+ actions.append(copy,manaPool);
+ host.append(actions,status,preview,arc12P('One copy per deck. Multiple plans for the same card in one deck share a copy.'));
+ const list=document.createElement('div');
+ list.className='arcShoppingItems';
+ for(const entry of entries){
+  const row=document.createElement('article');
+  row.className='arcShoppingItem';
+  if(entry.img){
+   const img=document.createElement('img');
+   img.src=entry.img;
+   img.alt=entry.name;
+   img.loading='lazy';
+   row.append(img);
+  }
+  const info=document.createElement('div'),title=document.createElement('h3');
+  title.textContent=entry.name+' · ×'+entry.decks.size;
+  info.append(title);
+  for(const {deck,item} of entry.plans){
+   info.append(arc12P(deck.name+' · '+(item.outId?'Potential swap for '+item.outName:'Potential addition')));
+  }
+  info.append(arc622Button('Remove from Shopping List',()=>{
+   if(arcRemoveShoppingEntry(entry))arcRenderShoppingList(host);
+  }));
+  row.append(info);
+  list.append(row);
+ }
+ host.append(list);
 }
 </script>
 </body></html>
