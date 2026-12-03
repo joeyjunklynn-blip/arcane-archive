@@ -17,11 +17,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract shared ability parser from Beta
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import hashlib
+          s=Path('beta.html').read_text()
+          pairs=[('const arc1749Signals=', 'function arc1749Deck('), ('function arc26Fields(', 'const arc26Report='), ('function metadata(c){', 'function visibleCards('), ('function arc3413Key(', 'arc1749Parse=function(c)')]
+          shared='\n'.join(s[s.index(a):s.index(b,s.index(a))].strip() for a,b in pairs)
+          revision=hashlib.sha256(shared.encode()).hexdigest()
+          Path('/tmp/arcane-profile.cjs').write_text(shared+"\n"+"const fs=require('node:fs');const rows=JSON.parse(fs.readFileSync(0,'utf8'));for(const row of rows){const c={name:row.name,...metadata(row)};row.arcAbility={key:arc3413Key(c),profile:arc1749Parse(c)};}process.stdout.write(JSON.stringify(rows));")
+          Path('/tmp/arcane-profile-revision').write_text(revision)
+          PYTHON
       - name: Build and validate compact Scryfall catalog
         run: |
           cat > /tmp/build_arcane_catalog.py <<'PYTHON'
           """Publish a compact paper-card catalog for Arcane Archive (Commander and Standard)."""
-          import gzip, hashlib, json, os, pathlib, shutil, sys, tempfile, urllib.request
+          import gzip, hashlib, json, os, pathlib, shutil, sys, tempfile, urllib.request, subprocess
           from collections import defaultdict
           
           HEADERS={'User-Agent':'ArcaneArchiveCatalog/1.0 (personal deck analysis; GitHub Actions)', 'Accept':'application/json'}
@@ -53,6 +68,11 @@ jobs:
           def publish(cards,root,updated,minimum=1000):
               rows=select(cards)
               if len(rows)<minimum: raise ValueError('Refusing to publish unexpectedly small catalog')
+              revision=pathlib.Path("/tmp/arcane-profile-revision").read_text().strip()
+              rows=json.loads(subprocess.check_output(["node","/tmp/arcane-profile.cjs"],input=json.dumps(rows,ensure_ascii=False).encode()))
+              for row in rows:
+                  row["arcAbility"]["revision"]=revision
+                  assert isinstance(row["arcAbility"]["profile"]["units"],list)
               groups=defaultdict(list)
               for c in rows:
                   ident=''.join(x for x in 'WUBRG' if x in c.get('color_identity',[])); fs=tuple(f for f in FORMATS if c['legalities'].get(f)=='legal')
@@ -75,7 +95,7 @@ jobs:
               assert count==len(rows)==len(ids)
               size=sum(len(c[3]) for c in chunks)
               if size>150_000_000: raise ValueError('Catalog exceeds 150 MB size safety threshold')
-              manifest={'schema':1,'revision':rev,'source':'Scryfall default_cards bulk data; unique paper Oracle identities','updatedAt':updated,'count':count,'shards':shards,'bytes':size}
+              manifest={'schema':1,'revision':rev,'source':'Scryfall default_cards bulk data; unique paper Oracle identities','updatedAt':updated,'count':count,'shards':shards,'bytes':size,'abilityProfiles':{'schema':1,'revision':revision,'count':count}}
               (root/'card-catalog-manifest.json').write_bytes(encode(manifest))
               for old in base.iterdir():
                   if old.is_dir() and old.name!=rev and len(old.name)==64 and all(c in '0123456789abcdef' for c in old.name):shutil.rmtree(old)
