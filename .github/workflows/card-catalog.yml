@@ -19,12 +19,10 @@ jobs:
           python-version: '3.12'
       - name: Build and validate compact Scryfall catalog
         run: |
-          python -m pip install ijson
           cat > /tmp/build_arcane_catalog.py <<'PYTHON'
           """Publish a compact paper-card catalog for Arcane Archive (Commander and Standard)."""
-          import hashlib, json, os, pathlib, shutil, sys, tempfile, urllib.request
+          import gzip, hashlib, json, os, pathlib, shutil, sys, tempfile, urllib.request
           from collections import defaultdict
-          import ijson
           
           HEADERS={'User-Agent':'ArcaneArchiveCatalog/1.0 (personal deck analysis; GitHub Actions)', 'Accept':'application/json'}
           KEYS=('id','oracle_id','name','games','layout','type_line','oracle_text','keywords','colors','color_identity','power','cmc','mana_cost','legalities','game_changer','released_at','image_uris','set_name','collector_number','scryfall_uri','prices')
@@ -88,11 +86,13 @@ jobs:
               with urllib.request.urlopen(urllib.request.Request('https://api.scryfall.com/bulk-data',headers=HEADERS),timeout=60) as res: bulk=json.load(res)
               entry=next(x for x in bulk['data'] if x['type']=='default_cards')
               from urllib.parse import urlparse
-              u=urlparse(entry['download_uri']);assert u.scheme=='https' and (u.hostname=='scryfall.io' or u.hostname.endswith('.scryfall.io'))
-              with tempfile.TemporaryDirectory() as tmp:
-                  path=pathlib.Path(tmp)/'cards.json'
-                  with urllib.request.urlopen(urllib.request.Request(entry['download_uri'],headers=HEADERS),timeout=180) as res, path.open('wb') as f:shutil.copyfileobj(res,f)
-                  with path.open('rb') as f: publish(ijson.items(f,'item',use_float=True),root,entry.get('updated_at'))
+              uri=entry.get('jsonl_download_uri')
+              if not uri: raise ValueError('Missing jsonl_download_uri; metadata keys: '+', '.join(sorted(entry)))
+              u=urlparse(uri)
+              if u.scheme!='https' or not (u.hostname=='scryfall.io' or (u.hostname or '').endswith('.scryfall.io')): raise ValueError('Unexpected bulk data host')
+              with urllib.request.urlopen(urllib.request.Request(uri,headers=HEADERS),timeout=180) as res:
+                  with gzip.GzipFile(fileobj=res) as stream:
+                      publish((json.loads(line) for line in stream if line.strip()),root,entry.get('updated_at'))
           if __name__=='__main__':run(pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.').resolve())
           PYTHON
           python /tmp/build_arcane_catalog.py .
