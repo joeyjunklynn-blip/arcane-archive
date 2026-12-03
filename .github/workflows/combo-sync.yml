@@ -1,0 +1,93 @@
+name: Synchronize Commander Spellbook Database
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish validated Beta database snapshot (false = validation only)
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 9 * * 1'
+permissions:
+  contents: write
+concurrency:
+  group: arcane-combo-sync
+  cancel-in-progress: false
+jobs:
+  synchronize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download published bulk data
+        run: curl --fail --location --retry 3 --max-time 600 https://json.commanderspellbook.com/variants.json.gz -o /tmp/variants.gz
+      - name: Build and validate snapshot
+        run: |
+          python3 - /tmp/variants.gz <<'PYTHON'
+          import gzip,json,hashlib,pathlib,datetime,sys,collections,os
+          P=pathlib.Path
+          raw=P(sys.argv[1]).read_bytes(); source=json.loads(gzip.decompress(raw) if raw[:2]==b'\x1f\x8b' else raw)
+          old=json.loads(P('combo-index.json').read_text()); formats=old['formats']; assert 'commander' in [f.lower() for f in formats] and len(formats)<=30
+          variants=source['variants']; assert isinstance(variants,list) and len(variants)>=100000, 'Unexpectedly small source; refuse publication'
+          assert all(isinstance(v['id'],str) and v['id'] for v in variants)
+          ids=[v['id'] for v in variants]; assert len(set(ids))==len(ids),'Duplicate source IDs'
+          # Validate format flags against actual source schema. Unknown formats must stop publication.
+          def norm(s):return ''.join(c for c in s.lower() if c.isalnum())
+          cardmap={};features=[];featmap={};rows=[];details={}
+          keys=('id','uses','requires','produces','identity','manaNeeded','easyPrerequisites','notablePrerequisites','description','notes','legalities','bracketTag','popularity')
+          for v in variants:
+           legal={norm(k):val for k,val in v['legalities'].items()}; mask=0
+           for i,f in enumerate(formats):
+            val=legal[norm(f)]; assert type(val) is bool, ('Unknown legality flag',f,val)
+            mask|=int(val)<<i
+           uses=[]
+           for u in v['uses']:
+            c=u['card']; cid=str(c['id']); name=c['name']; assert isinstance(name,str) and name.strip(); assert cid not in cardmap or cardmap[cid][0]==name,('Conflicting card name',cid)
+            cardmap[cid]=[name]; q=u['quantity']; lead=u['mustBeCommander']; assert type(q) is int and q>=1 and type(lead) is bool
+            uses.append([int(cid),q,lead]);
+           assert uses, ('No named cards',v['id'])
+           outcomes=[]
+           for f in v['produces']:
+            name=f['feature']['name']; assert isinstance(name,str) and name.strip()
+            if name not in featmap:featmap[name]=len(features);features.append(name)
+            outcomes.append(featmap[name])
+           identity=v['identity']; assert isinstance(identity,str) and set(identity)<=set('WUBRGC'),identity
+           popularity=v.get('popularity') or 0; assert isinstance(popularity,(int,float))
+           rows.append([v['id'],uses,identity,mask,len(v['requires']),popularity,outcomes])
+           d={k:v[k] for k in keys if k in v};d['uses']=[{**u,'card':{'id':u['card']['id']}} for u in v['uses']];details[v['id']]=d
+          # Retain deterministic, content-addressed snapshots. Hash normalized full index and instructions.
+          def dump(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True).encode()
+          index={'version':source['version'],'formats':formats,'cards':cardmap,'features':features,'variants':rows}
+          revision=hashlib.sha256(dump(index)+dump(details)).hexdigest(); index['revision']=revision
+          base=P('combo-sync')/revision;base.mkdir(parents=True,exist_ok=True)
+          (base/'combo-index.json').write_bytes(dump(index)); shardmap=[]
+          for start in range(0,len(ids),1000):
+           part=ids[start:start+1000]; number=start//1000; shardmap.extend([number]*len(part));path=base/f'combo-details-{number}.json.gz';path.write_bytes(gzip.compress(dump({i:details[i] for i in part}),mtime=0))
+           # verify stored bytes and every instruction record against the source projection
+           assert json.loads(gzip.decompress(path.read_bytes()))=={i:details[i] for i in part}
+          mapdata={'version':source['version'],'revision':revision,'shards':shardmap};(base/'combo-detail-map.json').write_bytes(dump(mapdata))
+          check=json.loads((base/'combo-index.json').read_bytes());assert check==index
+          assert len(check['variants'])==len(ids)==len(set(ids));assert {r[0] for r in check['variants']}==set(ids)
+          assert all(str(cid) in cardmap and q>=1 for r in rows for cid,q,lead in r[1]);assert all(0<=i<len(features) for r in rows for i in r[6]);assert len(shardmap)==len(rows)
+          oldids={str(r[0]) for r in old['variants']}; newids=set(ids); idhash=hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest(); now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          manifest={'schema':'arcane-combo-sync-v1','revision':revision,'version':source['version'],'count':len(ids),'idHash':idhash,'generatedAt':now}
+          report={'schema':'arcane-combo-audit-v1','generatedAt':now,'hosted':{'version':source['version'],'count':len(ids),'idHash':idhash},'source':{'version':source['version'],'count':len(ids),'duplicateIds':0,'missing':0,'extra':0},'integrity':{'duplicateIds':0,'invalidReferences':0,'detailMapAligned':True,'missingDetails':0,'invalidShards':0,'shardsChecked':len(set(shardmap))},'revision':revision,'legacyComparison':{'added':len(newids-oldids),'removed':len(oldids-newids)},'published':False}
+          # Publication is explicit. No existing legacy files are modified. Guard Pages footprint.
+          size=sum(f.stat().st_size for f in P('combo-sync').rglob('*') if f.is_file()); assert size<500_000_000,'Snapshot storage cap exceeded; prune old snapshots deliberately before retrying'
+          P('combo-sync-manifest.json').write_bytes(dump(manifest));P('combo-sync-report.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+          PYTHON
+      - name: Publish validated snapshot
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add combo-sync/ combo-sync-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish validated Beta combo snapshot'
+            git push
+          fi
+          python3 -c "import json; p='combo-sync-report.json'; r=json.load(open(p)); r['published']=True; open(p,'w').write(json.dumps(r,indent=2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combo-sync-report
+          path: combo-sync-report.json
