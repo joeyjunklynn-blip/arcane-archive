@@ -112,7 +112,7 @@ function arc1749UnitHTML(u){return '<article class="arc1749Unit"><b>'+esc(u.kind
 function arc1749CardHTML(c,a){return (a.missing?'<p>Some rules text is unavailable. Refresh saved card data.</p>':'')+(a.blank?'<p>No explicit Oracle ability text saved. '+(a.implicitBasic?'Basic land types can confer intrinsic mana abilities.':'This may be a card with no rules text.')+'</p>':'')+(a.keywords.length?'<p><b>Saved keywords:</b> '+esc(a.keywords.join(' · '))+'</p>':'')+a.units.map(arc1749UnitHTML).join('')}
 function arc1749AuditHTML(d,z){const all=arc1749Deck(d,z),distinct=new Set(all.filter(x=>x.c.rules).map(x=>x.c.name)).size,known=all.filter(x=>!x.analysis.missing),units=all.reduce((n,x)=>n+x.analysis.units.length,0),unresolved=all.reduce((n,x)=>n+x.analysis.unresolved,0);return '<details class="ux13Section arc1749Audit"><summary>Ability inventory · '+known.length+'/'+all.length+' card entries inspected</summary><p><b>'+units+'</b> rules-text paragraphs inventoried · <b>'+unresolved+'</b> with unresolved structure or no detected mechanic signal.</p><p class="muted">Distinct cards with explicit rules text: '+distinct+'. The current specific matcher considers '+(distinct*(distinct-1))+' possible directional pairings among these cards; not every possible interaction is supported. Every assigned entry and any separately configured commander is inspected with the same rules. A paragraph can contain multiple abilities; pattern signals are not proof of complete comprehension or a valid combo. This inventory does not change your deck score.</p><div class="arc1749List">'+all.map(({c,n,assigned,analysis:a},i)=>'<details class="ux13Section arc1749Card" data-audit1749="'+i+'"><summary>'+esc(c.name)+' · '+(a.missing?'Incomplete text':a.units.length+' text sections')+(assigned?' · ×'+n:' · configured commander')+'</summary><div class="arc1749Lazy"></div></details>').join('')+'</div></details>'}
 function arc1749Bind(root,d,z){const audit=root.querySelector('.arc1749Audit');if(!audit)return;const all=arc1749Deck(d,z);audit.querySelectorAll('[data-audit1749]').forEach(q=>q.addEventListener('toggle',()=>{if(!q.open||q.dataset.loaded)return;const x=all[Number(q.dataset.audit1749)];if(!x)return;q.dataset.loaded='1';q.querySelector('.arc1749Lazy').innerHTML='<div class="interaction177Cards">'+interaction178Card(x.c)+'</div>'+arc1749CardHTML(x.c,x.analysis);interaction177Bind(q,d)}))}
-</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.14 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
+</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.15 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;try{state=JSON.parse(localStorage.getItem('arcane-v1'))||state}catch(e){}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function arc15Language(){return ['Guided','Standard','Advanced'].includes(state.communication15)?state.communication15:'Standard'}
 function arc15Record(d,c,from,to){if(!d||!c||from===to)return;const all=d.physical15||(d.physical15=[]);all.push({id:uid(),cardId:c.id,sid:c.sid,name:c.name,set:c.set,num:c.num,finish:c.finish,condition:c.condition,img:c.img,from,to,status:'pending',date:new Date().toISOString()});}
@@ -2044,7 +2044,11 @@ function arc124Combos(){
  const root=$('combo172'),body=$('combo172Body'),deck=combo172Deck();
  if(!root?.closest('.ribbonContent130')||!body||!deck)return;
  const advanced=body.querySelector('.arc11Advanced');
- if(!advanced)return;
+ if(!advanced){
+  const lead=body.querySelector('.arcComboLead[data-waiting]');
+  if(lead&&body.dataset.status!=='loading')arcRibbonComboLead(body,deck,deckStats(deck));
+  return;
+ }
  archive1744Combos(body,deck);
  const [engines,chains,conflicts]=advanced.querySelectorAll(':scope > details');
  if(!conflicts)return;
@@ -2066,7 +2070,7 @@ function arc124Combos(){
  const supportingCards=[
   engines,chains,legacy?.isConnected?legacy:null,relationships
  ].filter(Boolean);
- const snapshot=arc12Snapshot(deckStats(deck));
+ const stats=deckStats(deck),snapshot=arc12Snapshot(stats);
  chains.id='combo174-InDeckChains';
  chains.querySelector('summary strong').textContent='Possible chain reactions';
  const synergies=arc12Fold('Strategic engines & synergies',
@@ -2081,8 +2085,55 @@ function arc124Combos(){
  documented.open=body.dataset.status==='error';
  spotlight?.remove();
  advanced.replaceWith(synergies,documented,conflicts);
+ arcRibbonComboLead(body,deck,stats);
 }
-const arc124OldRibbon=archive1744Ribbon;archive1744Ribbon=function(id,root){arc124OldRibbon(id,root);if(id==='combo172')arc124Combos();};
+function arcRibbonComboLead(body,deck,stats){
+ const lead=document.createElement('section');
+ lead.className='arcRibbonLead arcComboLead';
+ const commander=arcCommanderPlay(stats);
+ const edge=commander?.play||arc12Snapshot(stats).groups[0]?.edge;
+ const match=!edge&&body.dataset.status==='ready'?arcDeckCombos(stats):null;
+ const documented=match?.complete[0];
+ let heading,cards=[],description;
+ if(edge){
+  heading=arc11Label(edge.title);
+  cards=[edge.a,edge.b];
+  description=edge.result;
+ }else if(documented){
+  heading='Documented combo';
+  cards=documented[1].map(([id])=>{
+   const name=match.db.cards[id][0];
+   return stats.pool15.find(card=>match.norm(card.name)===match.norm(name));
+  }).filter(Boolean).slice(0,3);
+  const outcomes=documented[6].map(id=>match.db.features[id]).filter(Boolean);
+  description=outcomes.slice(0,2).join(' · ')+(outcomes.length>2?' · See full outcomes below':'');
+  if(!description)description='Review the starting requirements and steps below.';
+ }else{
+  heading='Synergy at a glance';
+  if(body.dataset.status==='loading')lead.dataset.waiting='';
+  description=body.dataset.status==='loading'
+   ? 'No in-deck engine detected yet. Checking Commander Spellbook…'
+   : 'No in-deck engine detected from the saved card text.';
+ }
+ const title=document.createElement('h3');
+ title.textContent=heading;
+ lead.append(title);
+ if(cards.length){
+  const previews=document.createElement('div');
+  previews.className='arcComboLeadCards';
+  previews.innerHTML=cards.map(interaction178Card).join('');
+  lead.append(previews);
+ }
+ lead.append(arc12P(description));
+ const previous=body.querySelector(':scope > .arcComboLead');
+ if(previous)previous.replaceWith(lead);
+ else body.prepend(lead);
+ interaction177Bind(lead,deck);
+}
+const arc124OldRibbon=archive1744Ribbon;archive1744Ribbon=function(id,root){
+ arc124OldRibbon(id,root);
+ if(id==='combo172')arc124Combos();
+};
 // A second pass after asynchronous combo index painting, without rerendering the engine.
 let arc124Queued=false;new MutationObserver(()=>{if(arc124Queued)return;arc124Queued=true;requestAnimationFrame(()=>{arc124Queued=false;arc124Combos();});}).observe(document.body,{childList:true,subtree:true});
 </script><style id="arc124-final">body #menu166 .arc124CutRows{display:grid;grid-template-columns:1fr;gap:8px}.arc124CutRow{display:grid!important;grid-template-columns:58px minmax(0,1fr) 15px!important;align-items:center!important;gap:10px!important;width:100%!important;text-align:left!important;min-height:80px!important;padding:8px!important;white-space:normal!important}.arc124CutRow[hidden],.arc124More[hidden]{display:none!important}.arc124CutRow img{display:block!important;width:58px!important;height:auto!important;aspect-ratio:5/7;object-fit:contain}.arc124CutRow>span{min-width:0;overflow-wrap:anywhere}.arc124CutRow b,.arc124CutRow small{display:block!important;line-height:1.4!important}.arc124CutRow small{font-size:12px!important;margin-top:4px!important}.arc124CutCount,.arc124Limit{font-size:12px!important;opacity:.85;grid-column:1/-1}.arc124SearchLabel input{width:100%!important;margin:6px 0 12px!important}
@@ -4075,4 +4126,113 @@ body #menu166 #menuBody166 .ribbonContent130 #combo172 > #combo172Body >
  :is(.arc104Label,.archive1744Summary > strong) {
  font:600 var(--deck-disclosure)/1.3 var(--arcBodyFont)!important;
 }
-</style></body></html>
+</style>
+<style id="arc1715-ribbon-leads">
+body #menu166 #menuBody166 .ribbonContent130 .arcRibbonLead{
+ margin:0 0 10px;
+ padding:10px 12px;
+ min-width:0;
+ border-radius:8px;
+ border:1px solid color-mix(in srgb,var(--secondary154,#b99a61) 58%,transparent);
+ background:var(--corner161) top right / 24px 24px no-repeat,
+  linear-gradient(140deg,color-mix(in srgb,var(--secondary154,#b99a61) 12%,transparent),transparent 72%);
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcRibbonLead>h3{
+ margin:0 18px 6px 0!important;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcRibbonLead>p{margin:0!important}
+body #menu166 #menuBody166 .ribbonContent130 .arcComboLeadCards{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:start;
+ gap:6px;
+ margin:0 0 8px;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcComboLeadCards>button{
+ display:flex!important;
+ flex-direction:column;
+ align-items:center;
+ width:68px;
+ padding:3px;
+ margin:0!important;
+ min-height:44px;
+ overflow-wrap:anywhere;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcComboLeadCards>button>img:not(.mana178){
+ width:45px;
+ height:auto;
+ aspect-ratio:5/7;
+ object-fit:contain;
+ border-radius:4px;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcComboLeadCards>button>small{
+ font-size:.6875rem;
+ line-height:1.2;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcHistoryLead dl{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px 22px;
+ margin:0;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcHistoryLead dl div{
+ display:flex;
+ align-items:baseline;
+ gap:6px;
+}
+body #menu166 #menuBody166 .ribbonContent130 .arcHistoryLead dd{
+ margin:0;
+ color:var(--arcHeadingColor,var(--secondary154,#b99a61));
+ font:600 1rem/1.3 var(--arcNumberFont,Georgia);
+}
+body #menu166 #tracker147:has(.arcHistoryLead) #trackerBody147,
+body #menu166 #tracker147:has(.arcHistoryLead) .archive1744Fold{
+ min-width:0;
+}
+body #menu166 #tracker147 > .arcHistoryLead + .archive1744Fold > summary .archive1744Hint,
+body #menu166 #tracker147 > .arcHistoryLead + .archive1744Fold > summary .archive1744Summary > small{
+ display:none!important;
+}
+</style>
+<script id="arc1715-history-lead">
+function arcRibbonHistoryLead(root){
+ const deck=state.decks.find(d=>d.id===active);
+ const changes=root?.querySelector('#trackerBody147')?.closest('.archive1744Fold');
+ if(!deck||!changes)return;
+ const entries=arc623HistoryCount(deck);
+ const pending=entries.filter(entry=>entry.status==='pending').length;
+ const completed=entries.filter(entry=>entry.status==='verified').length;
+ let lead=root.querySelector(':scope > .arcHistoryLead');
+ if(!lead){
+  lead=document.createElement('section');
+  lead.className='arcRibbonLead arcHistoryLead';
+  changes.before(lead);
+ }
+ const title=document.createElement('h3');
+ title.textContent='Change status';
+ if(!pending&&!completed){
+  lead.replaceChildren(title,arc12P('No pending or completed deck changes.'));
+  return;
+ }
+ const totals=document.createElement('dl');
+ for(const [label,count] of [['Pending physical changes',pending],['Completed',completed]]){
+  const group=document.createElement('div');
+  const term=document.createElement('dt'),value=document.createElement('dd');
+  term.textContent=label;
+  value.textContent=String(count);
+  group.append(term,value);
+  totals.append(group);
+ }
+ lead.replaceChildren(title,totals);
+}
+const arc1715TrackerRender=tracker147Render;
+tracker147Render=function(){
+ arc1715TrackerRender();
+ arcRibbonHistoryLead($('tracker147'));
+};
+const arc1715Ribbon=archive1744Ribbon;
+archive1744Ribbon=function(id,root){
+ arc1715Ribbon(id,root);
+ if(id==='tracker147')arcRibbonHistoryLead(root);
+};
+</script></body></html>
