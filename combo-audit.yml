@@ -1,0 +1,54 @@
+name: Audit Commander Spellbook Database
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit hosted files and published bulk data
+        run: |
+          python3 - <<'PY'
+          import collections, datetime, gzip, hashlib, json, pathlib, urllib.request
+          p = pathlib.Path('.')
+          index = json.loads((p/'combo-index.json').read_text())
+          ids = [str(v[0]) for v in index['variants']]
+          local = set(ids)
+          report = {'schema':'arcane-combo-audit-v1','generatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(), 'hosted':{'version':index['version'],'count':len(ids),'idHash':hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest()},'source':{},'integrity':{'duplicateIds':len(ids)-len(local),'invalidReferences':sum(any(not isinstance(q,int) or q<1 or not isinstance(i,int) or not 0<=i<len(index['cards']) or not index['cards'][i] for i,q,*_ in v[1]) for v in index['variants'])}}
+          a=report['integrity']; a.update(detailMapAligned=False,missingDetails=None,invalidShards=None)
+          try:
+              m=json.loads((p/'combo-detail-map.json').read_text())
+              a['detailMapAligned']=m['version']==index['version'] and len(m['shards'])==len(ids)
+              if a['detailMapAligned']:
+                  groups=collections.defaultdict(set)
+                  for i,shard in zip(ids,m['shards']): groups[shard].add(i)
+                  missing=invalid=0
+                  for shard,wanted in groups.items():
+                      try:
+                          rows=json.loads(gzip.decompress((p/f'combo-details-{int(shard)}.json.gz').read_bytes()))
+                          valid={str(k) for k,v in rows.items() if isinstance(v,dict) and str(v.get('id'))==str(k)}
+                          missing+=len(wanted-valid)
+                          if wanted!=valid: invalid+=1
+                      except Exception:
+                          invalid+=1; missing+=len(wanted)
+                  a.update(missingDetails=missing,invalidShards=invalid)
+          except Exception as e: a['error']=str(e)
+          try:
+              req=urllib.request.Request('https://json.commanderspellbook.com/variants.json.gz',headers={'User-Agent':'ArcaneArchive database audit'})
+              with urllib.request.urlopen(req,timeout=120) as r: raw=r.read(500_000_001)
+              if len(raw)>500_000_000: raise ValueError('Bulk file exceeds safety limit')
+              source=json.loads(gzip.decompress(raw) if raw.startswith(b'\x1f\x8b') else raw)
+              upstream=[str(v['id']) for v in source['variants']]; remote=set(upstream)
+              report['source']={'version':source.get('version'),'count':len(upstream),'duplicateIds':len(upstream)-len(remote),'missing':len(remote-local),'extra':len(local-remote)}
+              report['missingExamples']=sorted(remote-local)[:20]
+          except Exception as e: report['source']={'error':str(e),'count':None,'missing':None,'extra':None}
+          pathlib.Path('combo-audit-report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combo-audit-report
+          path: combo-audit-report.json
