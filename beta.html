@@ -112,7 +112,7 @@ function arc1749UnitHTML(u){return '<article class="arc1749Unit"><b>'+esc(u.kind
 function arc1749CardHTML(c,a){return (a.missing?'<p>Some rules text is unavailable. Refresh saved card data.</p>':'')+(a.blank?'<p>No explicit Oracle ability text saved. '+(a.implicitBasic?'Basic land types can confer intrinsic mana abilities.':'This may be a card with no rules text.')+'</p>':'')+(a.keywords.length?'<p><b>Saved keywords:</b> '+esc(a.keywords.join(' · '))+'</p>':'')+a.units.map(arc1749UnitHTML).join('')}
 function arc1749AuditHTML(d,z){const all=arc1749Deck(d,z),distinct=new Set(all.filter(x=>x.c.rules).map(x=>x.c.name)).size,known=all.filter(x=>!x.analysis.missing),units=all.reduce((n,x)=>n+x.analysis.units.length,0),unresolved=all.reduce((n,x)=>n+x.analysis.unresolved,0);return '<details class="ux13Section arc1749Audit"><summary>Ability inventory · '+known.length+'/'+all.length+' card entries inspected</summary><p><b>'+units+'</b> rules-text paragraphs inventoried · <b>'+unresolved+'</b> with unresolved structure or no detected mechanic signal.</p><p class="muted">Distinct cards with explicit rules text: '+distinct+'. The current specific matcher considers '+(distinct*(distinct-1))+' possible directional pairings among these cards; not every possible interaction is supported. Every assigned entry and any separately configured commander is inspected with the same rules. A paragraph can contain multiple abilities; pattern signals are not proof of complete comprehension or a valid combo. This inventory does not change your deck score.</p><div class="arc1749List">'+all.map(({c,n,assigned,analysis:a},i)=>'<details class="ux13Section arc1749Card" data-audit1749="'+i+'"><summary>'+esc(c.name)+' · '+(a.missing?'Incomplete text':a.units.length+' text sections')+(assigned?' · ×'+n:' · configured commander')+'</summary><div class="arc1749Lazy"></div></details>').join('')+'</div></details>'}
 function arc1749Bind(root,d,z){const audit=root.querySelector('.arc1749Audit');if(!audit)return;const all=arc1749Deck(d,z);audit.querySelectorAll('[data-audit1749]').forEach(q=>q.addEventListener('toggle',()=>{if(!q.open||q.dataset.loaded)return;const x=all[Number(q.dataset.audit1749)];if(!x)return;q.dataset.loaded='1';q.querySelector('.arc1749Lazy').innerHTML='<div class="interaction177Cards">'+interaction178Card(x.c)+'</div>'+arc1749CardHTML(x.c,x.analysis);interaction177Bind(q,d)}))}
-</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.10 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
+</script><style id="arc621Polish">.arc621Mana .arc12Fold,.arc621Mana .archive1744Fold{margin:12px 0;box-shadow:none}.arc621Mana .arc172Ramp .arc12Fold{border:0!important;border-top:1px solid currentColor!important;border-radius:0!important;padding-inline:0!important;background:transparent!important}.arc621Mana .arc172Ramp .arc12Fold>summary{padding-inline:4px!important;background:transparent!important;box-shadow:none!important}.arc621Mana .mana175Curve h3{font-size:1.1em!important}.arc621Mana .arc172Evidence{max-width:100%;min-width:0}.arc621Mana .arc172Evidence>div{min-width:0;overflow-wrap:anywhere}</style></head><body><header class="scroll169"><h1>✦ Arcane Archive <small style="font:12px system-ui">V17.7.11 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;try{state=JSON.parse(localStorage.getItem('arcane-v1'))||state}catch(e){}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function arc15Language(){return ['Guided','Standard','Advanced'].includes(state.communication15)?state.communication15:'Standard'}
 function arc15Record(d,c,from,to){if(!d||!c||from===to)return;const all=d.physical15||(d.physical15=[]);all.push({id:uid(),cardId:c.id,sid:c.sid,name:c.name,set:c.set,num:c.num,finish:c.finish,condition:c.condition,img:c.img,from,to,status:'pending',date:new Date().toISOString()});}
@@ -265,18 +265,21 @@ function arcBracketTiming(base,pace=''){
  const median=base.forecast?.median;
  const recorded=({early:4,upgraded:3,core:2})[pace];
  // These are Arcane's turn bands. The hard floor comes from decklist evidence.
- const modeled=median?median<=6?4:median<=8?3:2:null;
+ const incomplete=!!base.forecast?.missingPower;
+ const modeled=!incomplete&&median?median<=6?4:median<=8?3:2:null;
  const timing=recorded??modeled;
  const reasons=[...(base.evidenceReasons||[])];
  if(recorded)reasons.push('Using your observed win pace for the timing component.');
  else if(modeled)reasons.push('The turn '+median+' median modeled win threat suggests Bracket '+modeled+' for timing.');
- else if(!base.floor)reasons.push('Core is the starting point while the modeled routes have no median win threat.');
- const estimate=Math.max(base.floor||2,timing||2);
+ else if(incomplete)reasons.push('Automatic timing is waiting for printed power on '+base.forecast.missingPower+' creature copies.');
+ else if(!base.floor)reasons.push(base.forecast?.trials
+  ? 'The supported win routes stayed below 50% through turn '+base.forecast.horizon+'. The model has no median to use for a bracket.'
+  : 'The saved deck data cannot support an automatic timing estimate yet.');
+ const estimate=base.floor||timing?Math.max(base.floor||0,timing||0):null;
  if(base.floor&&timing&&base.floor>timing)reasons.push('Detected decklist evidence sets a minimum of Bracket '+base.floor+'.');
- const starting=!base.floor&&!timing;
- const confidence=base.limited?'Limited decklist evidence':recorded?'Decklist and observed pace':
-  modeled?'Decklist and modeled pace':'Decklist evidence';
- return {...base,estimate,starting,confidence,reasons};
+ const confidence=recorded?'Decklist and observed pace':incomplete?'Incomplete combat data':
+  base.limited?'Limited decklist evidence':modeled?'Decklist and modeled pace':'Decklist evidence';
+ return {...base,estimate,confidence,reasons};
 }
 function arcBracketEvidence(z){
  const byName=new Map();
@@ -337,7 +340,9 @@ function bracketEstimate(d,z){
 
 function arcBracketTitle(b){
  const labels=['','Exhibition','Core','Upgraded','Optimized','cEDH'];
- return b.ready&&b.estimate?b.estimate+' · '+labels[b.estimate]+(b.starting?' (starting point)':''):'Analysis pending';
+ if(!b.ready)return 'Analysis pending';
+ if(!b.estimate)return b.forecast?.missingPower?'Waiting for creature data':'Bracket undetermined';
+ return b.estimate+' · '+labels[b.estimate];
 }
 
 function arcBracketNotes(b){
@@ -846,7 +851,7 @@ function overview176Summary(panel,el,d,z,p){
  const children=[...panel.children],head=children.find(x=>x.tagName==='H3'&&x.textContent.trim().toLowerCase()==='deck at a glance'),curve=panel.querySelector('.mana175Curve'),mana=el.querySelector('.mana174'),construction=[...el.children].find(x=>x.tagName==='DETAILS'&&x.querySelector('summary')?.textContent.trim().toLowerCase()==='deck construction & card roles');
  const dash=document.createElement('section');dash.className='overview176';dash.innerHTML='<h3>Deck at a glance</h3>';panel.insertBefore(dash,head||curve||el);
  const hero=document.createElement('div');hero.className='overview176Hero';const leaders=z.leaders||[];hero.innerHTML='<div class="overview176Score"><div class="overview176Ring" style="--rating:'+Math.max(0,Math.min(100,Number(z.arcRating?.score)||0))+'%"><strong>'+(z.arcRating?esc(String(z.arcRating.score)):'—')+'</strong><small>/ 100</small></div><b>Deck construction score</b><small>Heuristic assessment, not win probability</small></div><div class="interaction177Cards overview176Leaders">'+(leaders.length?leaders.map(c=>interaction178Card(c)).join(''):'<p>No commander selected</p>')+'</div>';dash.append(hero);
- if(d.format==='Commander'){const b=bracketEstimate(d,z),labels=['','Exhibition','Core','Upgraded','Optimized','cEDH'],override=d.bracketOverride||'',n=override?Number(override.charAt(0)):b.estimate,valid=n>=1&&n<=5,br=document.createElement('section');br.className='overview177Bracket';br.innerHTML='<h3>Commander bracket</h3><div class="overview177BracketTop"><strong>'+(override&&valid?'Bracket '+n+' · '+esc(labels[n]):esc(arcBracketTitle(b)))+'</strong><small>'+(override?'Manual override':b.starting?'Pace unknown':'Detected evidence')+'</small></div><div class="overview177BracketScale" aria-label="'+(valid?'Bracket '+n+' of 5':'Bracket unavailable')+'">'+labels.slice(1).map((label,i)=>'<div class="'+(i+1===n?'current':'')+'" '+(i+1===n?'aria-current="true"':'')+'><b>'+(i+1)+'</b><small>'+label+'</small></div>').join('')+'</div><p class="muted">'+b.gc.length+' detected Game Changer'+(b.gc.length===1?'':'s')+(b.unknown.length?' · '+b.unknown.length+' entries with unknown Game Changer status':'')+'. '+(z.total<100?'Incomplete deck. ':'')+'Provisional estimate; confirm gameplay intent with your pod.</p>';dash.append(br)}
+ if(d.format==='Commander'){const b=bracketEstimate(d,z),labels=['','Exhibition','Core','Upgraded','Optimized','cEDH'],override=d.bracketOverride||'',n=override?Number(override.charAt(0)):b.estimate,valid=n>=1&&n<=5,br=document.createElement('section');br.className='overview177Bracket';br.innerHTML='<h3>Commander bracket</h3><div class="overview177BracketTop"><strong>'+(override&&valid?'Bracket '+n+' · '+esc(labels[n]):esc(arcBracketTitle(b)))+'</strong><small>'+(override?'Manual override':!b.estimate?'Pace unknown':'Detected evidence')+'</small></div><div class="overview177BracketScale" aria-label="'+(valid?'Bracket '+n+' of 5':'Bracket unavailable')+'">'+labels.slice(1).map((label,i)=>'<div class="'+(i+1===n?'current':'')+'" '+(i+1===n?'aria-current="true"':'')+'><b>'+(i+1)+'</b><small>'+label+'</small></div>').join('')+'</div><p class="muted">'+b.gc.length+' detected Game Changer'+(b.gc.length===1?'':'s')+(b.unknown.length?' · '+b.unknown.length+' entries with unknown Game Changer status':'')+'. '+(z.total<100?'Incomplete deck. ':'')+'Provisional estimate; confirm gameplay intent with your pod.</p>';dash.append(br)}
  const stats=document.createElement('div');stats.className='overview176Stats';const m=mana175Curve(z);stats.innerHTML=[['Cards',z.total+'/'+z.target],['Format',d.format],['Average mana value',m.avg===null?'Unknown':m.avg.toFixed(2)],['Lands',z.counts.lands]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(String(v))+'</b></div>').join('');dash.append(stats);
  const warn=children.find(x=>x.tagName==='P'&&x.textContent.startsWith('Format Warnings:'));if(warn)dash.append(warn);
  if(curve){const avg=curve.querySelector('p');if(avg)avg.remove();dash.append(curve)}
@@ -1279,7 +1284,7 @@ body .metricRow131 button.gap113{min-width:116px;padding:7px 8px!important}
     if(d.format==='Commander'){
       const b=bracketEstimate(d,z),labels=['','Exhibition','Core','Upgraded','Optimized','cEDH'],override=d.bracketOverride||'',n=override?Number(override.charAt(0)):b.estimate,valid=n>=1&&n<=5,br=document.createElement('section');
       br.className='overview177Bracket';
-      br.innerHTML='<h3>Commander Bracket</h3><div class="overview177BracketTop"><strong>'+(override&&valid?'Bracket '+n+' · '+esc(labels[n]):esc(arcBracketTitle(b)))+'</strong><small>'+(override?'Manual override':b.starting?'Pace unknown':'Detected evidence')+'</small></div><div class="overview177BracketScale" aria-label="'+(valid?'Bracket '+n+' of 5':'Bracket unavailable')+'">'+labels.slice(1).map((label,i)=>'<div class="'+(i+1===n?'current':'')+'" '+(i+1===n?'aria-current="true"':'')+'><b>'+(i+1)+'</b><small>'+label+'</small></div>').join('')+'</div><p class="muted">'+b.gc.length+' detected Game Changer'+(b.gc.length===1?'':'s')+(b.unknown.length?' · '+b.unknown.length+' entries with unknown Game Changer status':'')+'. '+(z.total<100?'Incomplete deck. ':'')+'Provisional estimate; confirm gameplay intent with your pod.</p>';
+      br.innerHTML='<h3>Commander Bracket</h3><div class="overview177BracketTop"><strong>'+(override&&valid?'Bracket '+n+' · '+esc(labels[n]):esc(arcBracketTitle(b)))+'</strong><small>'+(override?'Manual override':!b.estimate?'Pace unknown':'Detected evidence')+'</small></div><div class="overview177BracketScale" aria-label="'+(valid?'Bracket '+n+' of 5':'Bracket unavailable')+'">'+labels.slice(1).map((label,i)=>'<div class="'+(i+1===n?'current':'')+'" '+(i+1===n?'aria-current="true"':'')+'><b>'+(i+1)+'</b><small>'+label+'</small></div>').join('')+'</div><p class="muted">'+b.gc.length+' detected Game Changer'+(b.gc.length===1?'':'s')+(b.unknown.length?' · '+b.unknown.length+' entries with unknown Game Changer status':'')+'. '+(z.total<100?'Incomplete deck. ':'')+'Provisional estimate; confirm gameplay intent with your pod.</p>';
       dash.append(br);
     }
     const stats=document.createElement('div');stats.className='overview176Stats';const m=mana175Curve(z);
@@ -2785,7 +2790,7 @@ const arc6311BaseStats=deckStats,arc6311BaseRender=render,arc6311BaseNavigate=na
 const arc6311Stats=new Map(),arc6311Scores=new Map(),arc6311Paths=new Map();
 function arc6311Fingerprint(){return JSON.stringify({...state,decks:state.decks.map(arcAnalysisDeck)});}
 function arc6311Sync(force=false){const next=arc6311Fingerprint();if(force||next!==arc6311Revision){arc6311Revision=next;arc6311Generation++;arc6311WarmToken++;arc6311Stats.clear();arc6311Scores.clear();arc6311Paths.clear();arcInputs=null;arcLookup16=null;return true;}return false;}
-const arcRatingModel='construction-179/bracket-1710';
+const arcRatingModel='construction-179/bracket-1711';
 const arcRatingStorage='arcane-completed-ratings';
 let arcRatings={};
 try{arcRatings=JSON.parse(localStorage.getItem(arcRatingStorage))||{};}catch{}
@@ -2808,12 +2813,18 @@ function arcRatingMissing(z){
  return new Set([...z.rows.map(r=>r.c),...z.leaders].filter(missing).map(c=>c.name)).size;
 }
 
+function arcWinPowerKey(z){
+ return JSON.stringify([...z.rows.map(r=>r.c),...z.leaders].filter(arcWinIsCreature)
+  .map(c=>JSON.stringify([c.name,c.power??null])).sort());
+}
+
 function arcRatingSnapshot(d,z,refresh=false){
  const key=z.arcRatingKey??=arcRatingDeckKey(d,z);
  const pace=d.bracketPace||'';
+ const powerKey=d.format==='Commander'?arcWinPowerKey(z):'';
  const existing=Object.hasOwn(arcRatings,d.id)?arcRatings[d.id]:null;
  const saved=existing?.key===key?existing:null;
- if(saved&&!refresh&&saved.model===arcRatingModel){
+ if(saved&&!refresh&&saved.model===arcRatingModel&&saved.powerKey===powerKey){
   if((saved.pace||'')===pace)return saved;
   // A pace edit is bracket-only, and can reuse the saved evidence offline.
   const snapshot=saved.bracket;
@@ -2827,12 +2838,13 @@ function arcRatingSnapshot(d,z,refresh=false){
  if(!z.total||!comboIndex222||arcRatingMissing(z)||(d.format==='Commander'&&!z.leaders.length))return saved;
  const bracket=d.format==='Commander'?arcBracketEvidence(z):null;
  // A bracket-only model change should not recalculate the saved construction score.
- const bracketOnly=saved&&saved.model!==arcRatingModel&&saved.model?.split('/')[0]===arcRatingModel.split('/')[0];
- const next={key,pace,model:arcRatingModel,index:bracketOnly?saved.index:comboIndex222.version,
+ const bracketOnly=saved&&saved.model?.split('/')[0]===arcRatingModel.split('/')[0]&&
+  (saved.model!==arcRatingModel||saved.powerKey!==powerKey);
+ const next={key,pace,powerKey,model:arcRatingModel,index:bracketOnly?saved.index:comboIndex222.version,
   score:bracketOnly?saved.score:z.score,points:bracketOnly?saved.points:z.arcScorePoints,bracket};
- if(existing&&(existing.score!==next.score||(existing.bracket?.estimate??existing.bracket?.floor)!==bracket?.estimate)){
+ if(existing&&existing.score!==next.score){
   next.previous={score:existing.score,bracket:existing.bracket?.estimate??existing.bracket?.floor??null,
-   reason:existing.key!==key?'Deck or strategy changed':existing.model!==arcRatingModel?(bracketOnly?'Bracket model changed':'Scoring model changed'):'Refreshed analysis inputs',points:existing.points};
+   reason:existing.key!==key?'Deck or strategy changed':existing.model!==arcRatingModel?(bracketOnly?'Bracket model changed':'Scoring model changed'):(bracketOnly?'Creature data added':'Refreshed analysis inputs'),points:existing.points};
  }else if(existing?.previous)next.previous=existing.previous;
  if(JSON.stringify(next)===JSON.stringify(existing))return existing;
  arcRatings={...arcRatings,[d.id]:next};
@@ -3260,10 +3272,16 @@ function arcApplyDeckScore(z){
 }
 
 // Deterministic, bounded goldfish. Card text effects are opt-in and intentionally narrow.
+function arcWinIsCreature(c){
+ return /\bCreature\b/.test((c.type||'').split(' // ')[0].split(/[—–]/)[0]);
+}
+function arcWinNeedsPower(c){
+ return arcWinIsCreature(c)&&(c.power==null||c.power==='');
+}
 function arcWinCard(c, commander, colors) {
  const rules=(c.rules||'').replace(/\([^()]*\)/g,'').trim();
  const type=c.type||'';
- const creature=/\bCreature\b/.test(type.split('—')[0]);
+ const creature=arcWinIsCreature(c);
  const land=arc161LandKind(c)==='land';
  const spell=/\b(?:Instant|Sorcery)\b/.test(type.split('—')[0]);
  const key=combo173Norm(c.name);
@@ -3361,6 +3379,8 @@ function arcWinForecast(z,match){
  const totalCreatures=copies.filter(c=>c.creature).length;
  const knownCreatures=copies.filter(c=>c.creature&&c.power!==null).length;
  const knownPower=knownCreatures+leaders.filter(c=>c.power!==null).length;
+ const missingPower=arc16Library(z).reduce((n,{c,n:copies})=>n+(arcWinNeedsPower(c)?copies:0),0)+
+  z.leaders.filter(c=>arcWinNeedsPower(c)&&leaders.find(l=>l.key===combo173Norm(c.name))?.power==null).length;
  const sourceCopies=copies.filter(c=>c.land&&c.sources.length).length;
  const hasRhoda=leaders.some(c=>c.key==='rhoda, geist avenger');
  const hasMomo=leaders.some(c=>c.key==='momo, friendly flier');
@@ -3383,8 +3403,8 @@ function arcWinForecast(z,match){
   for(let i=deck.length-1;i>0;i--){const j=random(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}
   return deck;
  }
- if((!knownPower&&!packs.length)||sourceCopies<7||copies.length<15)
-  return z.arcWinForecast={trials:0,horizon,totalCreatures,knownCreatures,sourceCopies,median:null,packs:packs.length,routes:[]};
+ if(missingPower||(!knownPower&&!packs.length)||sourceCopies<7||copies.length<15)
+  return z.arcWinForecast={trials:0,horizon,totalCreatures,knownCreatures,missingPower,sourceCopies,median:null,packs:packs.length,routes:[]};
 
  for(let trial=0;trial<trials;trial++){
   let library=shuffle(),hand=library.splice(0,7);
@@ -3507,7 +3527,7 @@ function arcWinForecast(z,match){
  }
  const median=Array.from({length:horizon},(_,i)=>i+1).find(t=>threats[t]>=trials/2)??null;
  const routes=[...routeHits].sort(([,a],[,b])=>b[0]-a[0]||a[1]-b[1]).slice(0,3).map(([name,[hits]])=>({name,hits}));
- return z.arcWinForecast={trials,horizon,threats,assembled,median,totalCreatures,knownCreatures,sourceCopies,packs:packs.length,routes};
+ return z.arcWinForecast={trials,horizon,threats,assembled,median,totalCreatures,knownCreatures,missingPower,sourceCopies,packs:packs.length,routes};
 }
 
 function arcWinForecastHTML(result){
@@ -3515,7 +3535,9 @@ function arcWinForecastHTML(result){
  const percent=n=>Math.round(100*n/result.trials)+'%';
  const coverage=result.knownCreatures+' of '+result.totalCreatures+' noncommander creature copies have numeric power. '+result.sourceCopies+' land copies have recognized mana.';
  return '<section class="arc124Summary"><h4>Estimated win threat</h4>'+
-  (result.trials?'<p><b>'+(result.median?'Turn '+result.median+' median win threat':'Modeled win threat stays below 50% through turn '+result.horizon)+'</b></p>'+
+  (result.missingPower?'<p><b>Waiting for printed creature power</b></p><p>'+result.missingPower+
+   ' creature copies still need card data. Opening this deck online retries the lookup.</p>':
+   result.trials?'<p><b>'+(result.median?'Turn '+result.median+' median win threat':'Modeled win threat stays below 50% through turn '+result.horizon)+'</b></p>'+
    '<p>'+[5,7,9].map(t=>'Turn '+t+' · '+percent(result.threats[t])).join(' | ')+'</p>'+
    (result.routes.length?'<p>Most frequent route · '+esc(result.routes[0].name)+'</p>':'')+
    (result.packs?'<p>Documented finishing packages · '+[5,7,9].map(t=>'Turn '+t+' '+percent(result.assembled[t])).join(' | ')+'. Assembly is tracked separately. Only supported finish sequences contribute to the win-threat percentage.</p>':'')+
@@ -3622,10 +3644,52 @@ arc124CutAssess=function(c,z){
  return result;
 };
 
+// Backfill only the forecast field for legacy entries, leaving construction inputs intact.
+async function arcWinBackfillPower(z,alive){
+ if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;
+ const records=[...new Set([...z.rows.map(r=>r.c),...z.leaders])].filter(arcWinNeedsPower);
+ if(!records.length||!alive())return false;
+ const key=c=>c.sid?'id:'+c.sid:'name:'+combo173Norm(c.name);
+ const unique=[...new Map(records.map(c=>[key(c),c])).values()];
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),5000);
+ const powered=new Map();
+ try{
+  for(let i=0;i<unique.length&&alive();i+=75){
+   const batch=unique.slice(i,i+75);
+   const response=await fetch('https://api.scryfall.com/cards/collection',{
+    method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+    body:JSON.stringify({identifiers:batch.map(c=>c.sid?{id:c.sid}:{name:c.name})})
+   });
+   if(!response.ok)break;
+   for(const c of (await response.json()).data||[]){
+    const power=c.power??c.card_faces?.[0]?.power;
+    if(typeof power==='string'&&power.trim()){
+     powered.set('id:'+c.id,power);
+     powered.set('name:'+combo173Norm(c.name),power);
+    }
+   }
+   if(i+75<unique.length)await new Promise(resolve=>setTimeout(resolve,150));
+  }
+ }catch{/* A later deck opening can retry missing or offline entries. */}
+ finally{clearTimeout(timer);}
+ if(!alive())return false;
+ let changed=false;
+ for(const c of records){
+  const power=powered.get(key(c));
+  if(power&&arcWinNeedsPower(c)){c.power=power;changed=true;}
+ }
+ if(changed){
+  try{localStorage.setItem('arcane-v1',JSON.stringify(state));}catch{/* Current session can still use the data. */}
+ }
+ return changed;
+}
+
 async function arc6311Enter(id,force=false){
  const d=state.decks.find(deck=>deck.id===id);if(!d)return arc6311BaseNavigate(id);
  arc6311Sync(force);
- const serial=++arc6311Entry, generation=arc6311Generation;
+ const serial=++arc6311Entry;
+ let generation=arc6311Generation;
  let skipped=false, entering=false;
  const alive=()=>serial===arc6311Entry&&generation===arc6311Generation&&!skipped;
  const overlay=arc6311Overlay(d);
@@ -3646,7 +3710,12 @@ async function arc6311Enter(id,force=false){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   if(!alive())return;
   progress.textContent='Preparing synergies, combos and win timing…';
-  try{await combo176Index();}catch{/* The score remains provisional until a retry succeeds. */}
+  const power=d.format==='Commander'
+   ? arcWinBackfillPower(arc6311BaseStats(d),alive).then(changed=>{
+      if(changed&&alive()){arc6311Sync();generation=arc6311Generation;}
+     })
+   : Promise.resolve();
+  await Promise.all([combo176Index().catch(()=>null),power]);
   if(!alive())return;
   const z=arc6311Baseline(d,force);
   enter(arcRatingStatus(z));
