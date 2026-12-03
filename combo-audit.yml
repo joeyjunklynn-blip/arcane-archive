@@ -17,7 +17,10 @@ jobs:
           index = json.loads((p/'combo-index.json').read_text())
           ids = [str(v[0]) for v in index['variants']]
           local = set(ids)
-          report = {'schema':'arcane-combo-audit-v1','generatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(), 'hosted':{'version':index['version'],'count':len(ids),'idHash':hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest()},'source':{},'integrity':{'duplicateIds':len(ids)-len(local),'invalidReferences':sum(any(not isinstance(q,int) or q<1 or not isinstance(i,int) or not 0<=i<len(index['cards']) or not index['cards'][i] for i,q,*_ in v[1]) for v in index['variants'])}}
+          def valid_card(i):
+              cards=index['cards']
+              return (isinstance(i,int) and 0<=i<len(cards) and bool(cards[i])) if isinstance(cards,list) else bool(cards.get(str(i)))
+          report = {'schema':'arcane-combo-audit-v1','generatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(), 'hosted':{'version':index['version'],'count':len(ids),'idHash':hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest()},'source':{},'integrity':{'duplicateIds':len(ids)-len(local),'invalidReferences':sum(any(not isinstance(q,int) or q<1 or not valid_card(i) for i,q,*_ in v[1]) for v in index['variants'])}}
           a=report['integrity']; a.update(detailMapAligned=False,missingDetails=None,invalidShards=None)
           try:
               m=json.loads((p/'combo-detail-map.json').read_text())
@@ -34,7 +37,7 @@ jobs:
                           if wanted!=valid: invalid+=1
                       except Exception:
                           invalid+=1; missing+=len(wanted)
-                  a.update(missingDetails=missing,invalidShards=invalid)
+                  a.update(missingDetails=missing,invalidShards=invalid,shardsChecked=len(groups))
           except Exception as e: a['error']=str(e)
           try:
               req=urllib.request.Request('https://json.commanderspellbook.com/variants.json.gz',headers={'User-Agent':'ArcaneArchive database audit'})
