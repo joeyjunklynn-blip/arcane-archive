@@ -1,0 +1,106 @@
+name: Publish Arcane Archive Card Catalog
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: arcane-card-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and validate compact Scryfall catalog
+        run: |
+          python -m pip install ijson
+          cat > /tmp/build_arcane_catalog.py <<'PYTHON'
+          """Publish a compact paper-card catalog for Arcane Archive (Commander and Standard)."""
+          import hashlib, json, os, pathlib, shutil, sys, tempfile, urllib.request
+          from collections import defaultdict
+          import ijson
+          
+          HEADERS={'User-Agent':'ArcaneArchiveCatalog/1.0 (personal deck analysis; GitHub Actions)', 'Accept':'application/json'}
+          KEYS=('id','oracle_id','name','games','layout','type_line','oracle_text','keywords','colors','color_identity','power','cmc','mana_cost','legalities','game_changer','released_at','image_uris','set_name','collector_number','scryfall_uri','prices')
+          FACE_KEYS=('name','oracle_text','type_line','mana_cost','colors','power','image_uris')
+          FORMATS=('commander','standard')
+          
+          def compact(c):
+              row={k:c[k] for k in KEYS if k in c}
+              if c.get('card_faces'): row['card_faces']=[{k:f[k] for k in FACE_KEYS if k in f} for f in c['card_faces']]
+              row['legalities']={k:c['legalities'].get(k,'not_legal') for k in FORMATS}
+              row['prices']={'usd':c.get('prices',{}).get('usd')}
+              if row.get('image_uris'): row['image_uris']={k:v for k,v in row['image_uris'].items() if k in ('normal','large')}
+              for f in row.get('card_faces',[]):
+                  if f.get('image_uris'): f['image_uris']={k:v for k,v in f['image_uris'].items() if k in ('normal','large')}
+              return row
+          
+          def select(cards):
+              selected={}
+              for c in cards:
+                  if 'paper' not in c.get('games',[]) or not c.get('oracle_id') or not c.get('name') or not any(c.get('legalities',{}).get(f)=='legal' for f in FORMATS): continue
+                  # Prefer a representative with artwork and a USD reference, then recent printing. One Oracle identity, not every printing.
+                  q=(bool(c.get('image_uris') or any(f.get('image_uris') for f in c.get('card_faces',[]))),bool(c.get('prices',{}).get('usd')),c.get('released_at',''),c['id'])
+                  k=c['oracle_id'];prev=selected.get(k)
+                  if prev is None or q>prev[0]: selected[k]=(q,compact(c))
+              return [r for _,r in selected.values()]
+          
+          def encode(x): return json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True).encode()
+          def publish(cards,root,updated,minimum=1000):
+              rows=select(cards)
+              if len(rows)<minimum: raise ValueError('Refusing to publish unexpectedly small catalog')
+              groups=defaultdict(list)
+              for c in rows:
+                  ident=''.join(x for x in 'WUBRG' if x in c.get('color_identity',[])); fs=tuple(f for f in FORMATS if c['legalities'].get(f)=='legal')
+                  groups[(ident,fs)].append(c)
+              chunks=[];digest=hashlib.sha256()
+              for (ident,fs),group in sorted(groups.items()):
+                  group.sort(key=lambda c:(c['name'].casefold(),c['oracle_id']))
+                  for i in range(0,len(group),400):
+                      batch=group[i:i+400]; data=encode(batch); h=hashlib.sha256(data).hexdigest();digest.update(bytes.fromhex(h));chunks.append((ident,fs,batch,data,h))
+              rev=digest.hexdigest();base=root/'card-catalog';base.mkdir(exist_ok=True);stage=base/rev;stage.mkdir(exist_ok=True)
+              shards=[]
+              for i,(ident,fs,batch,data,h) in enumerate(chunks):
+                  name=f'shard-{i:04d}.json';(stage/name).write_bytes(data);shards.append({'file':name,'identity':ident,'formats':fs,'count':len(batch),'sha256':h})
+              # Validate every generated shard and exact unique-identity coverage before changing manifest.
+              ids=set();count=0
+              for s in shards:
+                  b=(stage/s['file']).read_bytes();assert hashlib.sha256(b).hexdigest()==s['sha256'];batch=json.loads(b);assert len(batch)==s['count'];count+=len(batch)
+                  for c in batch:
+                      assert c['oracle_id'] not in ids;ids.add(c['oracle_id']);assert 'paper' in c['games'];assert tuple(f for f in FORMATS if c['legalities'][f]=='legal')==s['formats'];assert ''.join(x for x in 'WUBRG' if x in c['color_identity'])==s['identity']
+              assert count==len(rows)==len(ids)
+              size=sum(len(c[3]) for c in chunks)
+              if size>150_000_000: raise ValueError('Catalog exceeds 150 MB size safety threshold')
+              manifest={'schema':1,'revision':rev,'source':'Scryfall default_cards bulk data; unique paper Oracle identities','updatedAt':updated,'count':count,'shards':shards,'bytes':size}
+              (root/'card-catalog-manifest.json').write_bytes(encode(manifest))
+              for old in base.iterdir():
+                  if old.is_dir() and old.name!=rev and len(old.name)==64 and all(c in '0123456789abcdef' for c in old.name):shutil.rmtree(old)
+              print(f'Validated {count:,} cards in {len(shards)} shards, {size:,} bytes; revision {rev}')
+              return manifest
+          
+          def run(root):
+              with urllib.request.urlopen(urllib.request.Request('https://api.scryfall.com/bulk-data',headers=HEADERS),timeout=60) as res: bulk=json.load(res)
+              entry=next(x for x in bulk['data'] if x['type']=='default_cards')
+              from urllib.parse import urlparse
+              u=urlparse(entry['download_uri']);assert u.scheme=='https' and (u.hostname=='scryfall.io' or u.hostname.endswith('.scryfall.io'))
+              with tempfile.TemporaryDirectory() as tmp:
+                  path=pathlib.Path(tmp)/'cards.json'
+                  with urllib.request.urlopen(urllib.request.Request(entry['download_uri'],headers=HEADERS),timeout=180) as res, path.open('wb') as f:shutil.copyfileobj(res,f)
+                  with path.open('rb') as f: publish(ijson.items(f,'item',use_float=True),root,entry.get('updated_at'))
+          if __name__=='__main__':run(pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.').resolve())
+          PYTHON
+          python /tmp/build_arcane_catalog.py .
+      - name: Publish generated catalog only
+        run: |
+          git add -- card-catalog card-catalog-manifest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish validated Arcane Archive card catalog'
+          git push origin HEAD:main
