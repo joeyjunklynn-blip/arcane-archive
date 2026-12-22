@@ -166,7 +166,22 @@ html body #menu166 #menuBody166 .ribbonContent130 #opt145 #arc84Build > button:l
 #arc26WorkshopDock.arc78Workspace .a82discover button{font-size:11px!important;padding:4px 7px!important;min-height:24px!important}
 #arc26WorkshopDock.arc78Workspace .a82discover small{font-size:10px!important;line-height:1.25}
 </style>
-</head><body><header class="scroll169"><h1><span class="arc8111Brand">✦ Arcane Archive</span> <small style="font:12px system-ui">V17.9.4.5.2.82 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=coloraz>Mana color → Name A–Z</option><option value=colormv>Mana color → Mana value</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
+<style id="arc83styles">#arc26WorkshopDock.arc78Workspace .a82forgeSummary{display:grid!important;grid-template-columns:1fr auto;gap:0 7px!important;align-items:center}
+#arc26WorkshopDock.arc78Workspace .a82forgeSummary h3{margin:0!important;font-size:11px!important}
+#arc26WorkshopDock.arc78Workspace .a83forgeBalance{grid-column:1/-1;font:500 10px/1.2 var(--arcBodyFont,system-ui);color:var(--a11Text,#efe8d9);padding:1px 0 2px}
+#arc26WorkshopDock.arc78Workspace .a82forgeActions{padding:1px 0!important;gap:8px!important}
+#arc26WorkshopDock.arc78Workspace .a82forgeActions button{min-height:28px!important;padding:3px 9px!important;font-size:12px!important}
+#arc26WorkshopDock.arc78Workspace .a82forgeStrip{padding-top:2px!important;padding-bottom:2px!important}
+#arc26WorkshopDock.arc78Workspace .a82forgeStrip .a24option{padding-block:2px!important;gap:2px!important}
+#arc26WorkshopDock.arc78Workspace .a82forgeStrip .a80score{padding-block:0!important}
+#arc26WorkshopDock.arc78Workspace .a82directions{gap:7px!important;margin:2px 0 5px!important}
+#arc26WorkshopDock.arc78Workspace .a82directions button{padding-inline:5px!important;border-radius:6px!important}
+#arc26WorkshopDock.arc78Workspace .a24strip .a24option[aria-pressed=true]{outline:1px solid var(--studio-accent);outline-offset:-1px;background:color-mix(in srgb,var(--studio-accent) 13%,var(--studio-surface))!important}
+#arc26WorkshopDock.arc78Workspace .a80flightHaze{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--studio-accent) 24%,transparent))}
+.a32flight{will-change:transform,clip-path;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+@media(prefers-reduced-motion:reduce){.a32flight{will-change:auto;filter:none}}
+</style>
+</head><body><header class="scroll169"><h1><span class="arc8111Brand">✦ Arcane Archive</span> <small style="font:12px system-ui">V17.9.4.5.2.83 Beta</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=coloraz>Mana color → Name A–Z</option><option value=colormv>Mana color → Mana value</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script>
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;try{state=JSON.parse(localStorage.getItem('arcane-v1'))||state}catch(e){}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function arc15Language(){return ['Guided','Standard','Advanced'].includes(state.communication15)?state.communication15:'Standard'}
 function arc15Record(d,c,from,to){if(!d||!c||from===to)return;const all=d.physical15||(d.physical15=[]);all.push({id:uid(),cardId:c.id,sid:c.sid,name:c.name,set:c.set,num:c.num,finish:c.finish,condition:c.condition,img:c.img,from,to,status:'pending',date:new Date().toISOString()});}
@@ -3430,11 +3445,11 @@ const sb631HistoryCountBase=arc623HistoryCount;
 arc623HistoryCount=function(d){return [...sb631HistoryCountBase(d),...sb631Plans(d)];};
 function sb631Valid(c,d,out,ownPlan=null){
  if(!c||!d||!state.decks.includes(d)||!state.cards.includes(c)||!c.metaReady||sb63Free(c)<1)return false;
- const z=deckStats(d);if(!arc124Legal(c,z,d)||arc622Protected(c,d,z)||maxAssign(c,d)<=Number(c.assign?.[d.id]||0))return false;
+ const z=arc6311BaseStats(d),qty=arc83Qty(ownPlan);if(!Number.isSafeInteger(qty)||qty<1||(qty>1&&(out||!arc83Land(c)))||sb63Free(c)<qty||maxAssign(c,d)-Number(c.assign?.[d.id]||0)<qty||arc622Protected(c,d,z))return false;let rows=z.rows.slice();for(let i=0;i<qty;i++){if(!arc124Legal(c,{...z,rows},d))return false;const r=rows.find(x=>x.c.id===c.id);rows=r?rows.map(x=>x===r?{...x,n:x.n+1}:x):[...rows,{c,n:1}];}
  const conflict=x=>state.decks.some(k=>sb631PendingBase(x,k)||arc622Linked(x,k)||sb631Plans(k).some(p=>p!==ownPlan&&p.status==='pending'&&(p.inId===x.id||p.outId===x.id)));
  if(conflict(c))return false;
  if(out){if(out===c||!state.cards.includes(out)||!out.metaReady||!Number(out.assign?.[d.id])||arc622Protected(out,d,z)||conflict(out))return false;}
- else if(z.total+sb631Plans(d).filter(p=>p!==ownPlan&&p.status==='pending'&&!p.outId).length>=z.target)return false;
+ else if(qty+sb631Plans(d).filter(p=>p!==ownPlan&&p.status==='pending'&&!p.outId).reduce((n,p)=>n+arc83Qty(p),0)>arc84Progress(d,z).slots)return false;
  if(ownPlan&&(Number(c.assign?.[d.id]||0)!==ownPlan.inCount||out&&Number(out.assign?.[d.id]||0)!==ownPlan.outCount))return false;
  return true;
 }
@@ -3454,17 +3469,17 @@ function sb631Queue(c,d,out,host,row){
 function sb632History(d,p){const host=document.createElement('div');host.className='arc622';const paint=()=>{host.replaceChildren(arc12P(d.name+' · '+(p.status==='pending'?'Awaiting physical confirmation':p.status==='verified'?'Completed':'Cancelled')));const c=state.cards.find(x=>x.id===p.inId),out=state.cards.find(x=>x.id===p.outId);host.append(arc633Pair(c,out,d.name,p.inName,p.outName));if(p.status==='pending')host.append(arc622Button('Confirm physical '+(out?'swap':'addition'),()=>{host.closest('dialog').close();sb631Finish(d,p,false);}),arc622Button('Cancel plan',()=>{host.closest('dialog').close();sb631Finish(d,p,true);}));};paint();arc124Popup(host,'Pending sideboard change');}
 function sb631Finish(d,p,cancel){
  if(p.status!=='pending')return;const c=state.cards.find(x=>x.id===p.inId),out=state.cards.find(x=>x.id===p.outId);
- arc623Dialog(cancel?'Cancel sideboard plan':'Confirm physical '+(p.outId?'swap':'addition'),cancel?'Cancel this plan and release the candidate for review?':'Confirm you have physically '+(p.outId?'removed '+p.outName+' and added ':'added ')+p.inName+' to '+d.name+'.',cancel?'Cancel plan':'Confirm physical change',()=>{
+ arc623Dialog(cancel?'Cancel sideboard plan':'Confirm physical '+(p.outId?'swap':'addition'),cancel?'Cancel this plan and release the candidate for review?':'Confirm you have physically '+(p.outId?'removed '+p.outName+' and added ':'added ')+(arc83Qty(p)>1?arc83Qty(p)+' copies of ':'')+p.inName+' to '+d.name+'.',cancel?'Cancel plan':'Confirm physical change',()=>{
  if(p.status!=='pending')return;
  if(!cancel&&((p.outId&&!out)||!sb631Valid(c,d,out,p)))return arc623Notice('Assignments, capacity or eligibility changed. No changes saved. Cancel and review again.');
  const item=sb63List(d).find(x=>x.id===p.inId),oldItem=item?{...item}:null;
- if(!cancel){c.assign=c.assign||{};c.assign[d.id]=p.inCount+1;if(out)out.assign[d.id]=p.outCount-1;if(item){item.dismissed=true;item.fulfilled=true;}}
+ if(!cancel){c.assign=c.assign||{};c.assign[d.id]=p.inCount+arc83Qty(p);if(out)out.assign[d.id]=p.outCount-1;if(item){item.dismissed=true;item.fulfilled=true;}}
  p.status=cancel?'cancelled':'verified';p.completed=new Date().toISOString();
  if(!sb63Persist()){p.status='pending';delete p.completed;if(!cancel){c.assign[d.id]=p.inCount;if(out)out.assign[d.id]=p.outCount;if(item)Object.assign(item,oldItem);}return arc623Notice('Unable to save. No changes committed.');}render();
  },[{card:c,to:d.name},{card:out,to:'Unassigned collection'}]);
 }
 const sb631TrackerBase=tracker147Render;
-tracker147Render=function(){sb631TrackerBase();const d=state.decks.find(x=>x.id===active),host=$('trackerBody147');if(!d||!host)return;const plans=sb631Plans(d);const hint=host.closest('.archive1744Fold')?.querySelector('.archive1744Summary>small');const all=arc623HistoryCount(d);if(hint)hint.textContent=all.filter(x=>x.status==='pending').length+' pending · '+all.filter(x=>x.status==='verified').length+' completed';if(!plans.length)return;const box=document.createElement('section');box.className='arc622History';for(const [status,title] of [['pending','Pending sideboard changes'],['verified','Completed sideboard changes']]){const list=plans.filter(p=>p.status===status).slice().reverse();if(!list.length)continue;const rows=list.map(p=>{const row=document.createElement('div');row.className='arc622Option';const c=state.cards.find(x=>x.id===p.inId),out=state.cards.find(x=>x.id===p.outId);row.append(arc12P(p.outId?'Sideboard swap':'Sideboard addition'),arc633Pair(c,out,d.name,p.inName,p.outName));if(status==='pending')row.append(arc622Button('Confirm physical '+(p.outId?'swap':'addition'),()=>sb631Finish(d,p,false)),arc622Button('Cancel plan',()=>sb631Finish(d,p,true)));return row;});const fold=arc12Fold(title,arc12Count(list.length,'change','changes'),rows);fold.open=false;box.append(fold);}host.prepend(box);};
+tracker147Render=function(){sb631TrackerBase();const d=state.decks.find(x=>x.id===active),host=$('trackerBody147');if(!d||!host)return;const plans=sb631Plans(d);const hint=host.closest('.archive1744Fold')?.querySelector('.archive1744Summary>small');const all=arc623HistoryCount(d);if(hint)hint.textContent=all.filter(x=>x.status==='pending').length+' pending · '+all.filter(x=>x.status==='verified').length+' completed';if(!plans.length)return;const box=document.createElement('section');box.className='arc622History';for(const [status,title] of [['pending','Pending sideboard changes'],['verified','Completed sideboard changes']]){const list=plans.filter(p=>p.status===status).slice().reverse();if(!list.length)continue;const rows=list.map(p=>{const row=document.createElement('div');row.className='arc622Option';const c=state.cards.find(x=>x.id===p.inId),out=state.cards.find(x=>x.id===p.outId);row.append(arc12P(p.outId?'Sideboard swap':'Sideboard addition'+(arc83Qty(p)>1?' ×'+arc83Qty(p):'')),arc633Pair(c,out,d.name,p.inName,p.outName));if(status==='pending')row.append(arc622Button('Confirm physical '+(p.outId?'swap':'addition'),()=>sb631Finish(d,p,false)),arc622Button('Cancel plan',()=>sb631Finish(d,p,true)));return row;});const fold=arc12Fold(title,arc12Count(list.length,'change','changes'),rows);fold.open=false;box.append(fold);}host.prepend(box);};
 </script><script id="sb632Polish">
 function sb632Evidence(c,out,z,u){const nodes=[],p=t=>nodes.push(arc12P(t));p('Net replacement estimate: '+c.name+(out?' in, '+out.name+' out.':' added to an open slot.'));p('Incoming abilities: '+(c.rules||'Oracle text unavailable'));if(out)p('Outgoing abilities: '+(out.rules||'Oracle text unavailable'));const m=u.mana;if(m){const {a,b,target}=m;p('Recognized library lands: '+a.K+' → '+b.K+(target?' · current deck target '+target:''));p('Opening seven, at least 3 lands: '+arc161Range(a,7,3)+' → '+arc161Range(b,7,3));p('Turn 3, at least 3 lands: '+arc161Range(a,arc16Draws(3,z),3)+' → '+arc161Range(b,arc16Draws(3,z),3));for(const k of 'WUBRGC'){const x=a.sources[k]?.explicit||0,y=b.sources[k]?.explicit||0;if(x||y){const line=document.createElement('p');line.append(universal178Icon(k),document.createTextNode(' recognized land sources: '+x+' → '+y+' · opening access '+arc16Pct(arc16Chance(a.N,x,7,1))+' → '+arc16Pct(arc16Chance(b.N,y,7,1))));nodes.push(line);}}if(b.K<a.K)p('Mana caution: this option removes a land. Compare nonland alternatives before planning.');p('Land-only estimates: random draws, no mulligans; not castability probabilities. Unresolved or optional land faces produce ranges.');}const d=u.delta;if(d){for(const [label,groups] of [['New engine',d.added],['More engine support',d.increased],['Lost engine',d.lost],['Reduced engine support',d.reduced]])for(const g of groups)p(label+': '+arc12GroupName(g)+' · '+g.enablers.map(x=>x.name).join(', '));if(!d.added.length&&!d.increased.length&&!d.lost.length&&!d.reduced.length)p('No change in recognized engine groups.');}for(const f of u.parts.filter(x=>x.n)){let label=f.label;if(label==='Repeatable draw candidate'&&/draw[^.]*,? then discard/i.test(c.rules||''))label='Repeatable draw/filtering candidate (not net card advantage)';p(label+': '+arc125UtilityText(f.n));}p('Weighted heuristic based on this deck; not a win probability.'+(u.complete?'':' Some card evidence is incomplete.'));return nodes;}
 const sb632DialogBase=arc623Dialog;
@@ -5533,7 +5548,7 @@ function arc27DiscountRule(l){return String(l.rules||'').match(/the first non-Le
 function arc27Eligible(c){return arc27Flying(c)&&!arc26HasSubtype(c,'lemur')&&!/\bis every creature type\b/i.test(c.rules||'')}
 function arc26HasSubtype(c,k){const t=arc26Type(c);return t.subtypes.includes(k.toLowerCase())||(t.types.includes('creature')&&((c.keywords||[]).some(x=>String(x).toLowerCase()==='changeling')||/^(?:changeling\b|this (?:card|creature) is every creature type\b)/im.test(c.rules||'')))}
 function arc26Fields(line,kind){const t=line.toLowerCase(),clause=t.split(',')[0];let event=null,controller=null,duration=null;if(kind==='Triggered ability candidate'){if(/\bcreatures?\b.*\benters?\b/.test(clause))event='creature enters';else if(/\bcreatures?\b.*\bdies?\b/.test(clause))event='creature dies';else if(/\byou cast\b/.test(clause))event='spell cast';else if(/\bend step\b/.test(clause))event='end step';if(/\b(?:an opponent controls|your opponents control|opponent's control)\b/.test(clause))controller='opponent';else if(/\b(?:you control|under your control|you cast)\b/.test(clause))controller='you';}if(/\buntil end of turn\b/.test(t))duration='until end of turn';else if(/\buntil your next turn\b/.test(t))duration='until your next turn';return {event,controller,duration,requiresFlying:/\bwith flying\b/.test(clause),excludesSubtype:clause.match(/\bnon-([a-z]+) creature spell\b/)?.[1]||null,frequency:/\bfirst\b/.test(clause)?'first':null,turnWindow:/during each of your turns/.test(clause)?'your turn':/each turn/.test(clause)?'each turn':null}}
-const arc26Report={version:'17.9.4.5.2.82',network:[],tests:[]};
+const arc26Report={version:'17.9.4.5.2.83',network:[],tests:[]};
 function arc26ReportText(){arc28Run();return JSON.stringify({...arc26Report,generatedAt:new Date().toISOString()},null,2)}
 async function arc26Copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(!ok)prompt('Copy this text:',text);return ok}}
 function arc26Export(){arc3411ExportPanel();}
@@ -11041,25 +11056,25 @@ function arc72Project(d,z,pairs){
  if(!arc28Unique(pairs))return null;
  const map=new Map(state.cards.map(c=>[c.id,c])),remove=pairs.filter(p=>p.out).map(p=>map.get(p.out)),add=pairs.filter(p=>p.in).map(p=>map.get(p.in));
  if(remove.some(c=>!c||!c.metaReady||!arc623Owned(c)||!(c.assign?.[d.id]>0)||arc622Protected(c,d,z)||arc637Conflict(c))||add.some(c=>!c||!c.metaReady||!arc623Owned(c)||!arc637Free(c,d)))return null;
- const pendingAdds=(d.sb631Plans||[]).filter(p=>p.status==='pending'&&!p.outId).length;
+ const pendingAdds=arc83Pending(d);
  // Additions must fit currently open slots, independently of pending removals.
- if(pairs.filter(p=>!p.out&&p.in).length>arc82OpenSlots(d,z))return null;
+ if(pairs.filter(p=>!p.out&&p.in).reduce((n,p)=>n+arc83Qty(p),0)>arc82OpenSlots(d,z))return null;
  const removed=new Set(remove.map(c=>c.id));let rows=z.rows.map(r=>({c:r.c,n:r.n-Number(removed.has(r.c.id))})).filter(r=>r.n>0);
- for(const c of add){if(!arc124Legal(c,{...z,rows},d))return null;const old=rows.find(r=>r.c.id===c.id);rows=old?rows.map(r=>r===old?{...r,n:r.n+1}:r):[...rows,{c,n:1}];}
+ for(const p of pairs.filter(p=>p.in)){const c=map.get(p.in),qty=arc83Qty(p);if(qty>1&&!arc83Land(c))return null;for(let i=0;i<qty;i++){if(!arc83CanAdd(c,d,{...z,rows},i))return null;const old=rows.find(r=>r.c.id===c.id);rows=old?rows.map(r=>r===old?{...r,n:r.n+1}:r):[...rows,{c,n:1}];}}
  return {...z,rows};
 }
 function arc72Queue(d,z,pairs,snapshot,storage=localStorage){
  if(pairs.every(p=>p.out&&p.in))return arc24StudioQueue(d,z,pairs,snapshot,storage);
  if(JSON.stringify(state)!==snapshot||!pairs.length||!arc72Project(d,z,pairs))throw Error('Changes conflict with the current deck or available copies.');
  const map=new Map(state.cards.map(c=>[c.id,c])),names=pairs.flatMap(p=>[p.out,p.in].filter(Boolean).map(id=>map.get(id).name.toLowerCase()));
- if(new Set(names).size!==names.length)throw Error('Overlapping card names need independent review.');
+ if(new Set(names).size!==names.length&&!(pairs.every(p=>!p.out&&p.in)&&pairs.filter(p=>names.filter(n=>n===map.get(p.in).name.toLowerCase()).length>1).every(p=>arc83Land(map.get(p.in)))))throw Error('Overlapping card names need independent review.');
  if(pairs.some(p=>p.out&&p.in&&!swap147Valid(d,map.get(p.in),map.get(p.out))))throw Error('One or more swaps need separate review.');
  if(pairs.some(p=>!p.out&&!arc124Legal(map.get(p.in),z,d)))throw Error('An addition is not independently legal.');
  const keys=['swap147','physical15','sb631Plans'],old=Object.fromEntries(keys.map(k=>[k,d[k]])),changes=[],now=new Date().toISOString();
  try{
  for(const p of pairs){const out=map.get(p.out),inc=map.get(p.in);
  if(out&&inc){const row={id:uid(),outId:out.id,inId:inc.id,outName:out.name,inName:inc.name,status:'pending',approved:now};d.swap147=[...(d.swap147||[]),row];changes.push(row);}
- else if(inc){const row={id:uid(),inId:inc.id,outId:null,inName:inc.name,outName:null,inCount:Number(inc.assign?.[d.id]||0),outCount:0,status:'pending',date:now};d.sb631Plans=[...(d.sb631Plans||[]),row];changes.push(row);}
+ else if(inc){const row={id:uid(),inId:inc.id,outId:null,inName:inc.name,outName:null,inCount:Number(inc.assign?.[d.id]||0),qty:arc83Qty(p),outCount:0,status:'pending',date:now};d.sb631Plans=[...(d.sb631Plans||[]),row];changes.push(row);}
  else {d.physical15=[...(d.physical15||[])];arc15Record(d,out,Number(out.assign[d.id]),Number(out.assign[d.id])-1);const row=d.physical15.at(-1);row.deferred161=true;changes.push(row);}
  }
  storage.setItem('arcane-v1',JSON.stringify(state));return changes;
@@ -11180,7 +11195,7 @@ function arc27Rows(memo,a,z){
  if(memo.a!==a||memo.z!==z){memo.rows=arc24StudioRows(a,z);memo.a=a;memo.z=z;}
  return memo.rows;
 }
-function arc27DraftKey(pairs){return JSON.stringify(pairs.map(p=>[p.out,p.in]));}
+function arc27DraftKey(pairs){return JSON.stringify(pairs.map(p=>arc83Qty(p)===1?[p.out,p.in]:[p.out,p.in,arc83Qty(p)]));}
 function arc27PreparedMatches(prepared,snapshot,next){return !!prepared?.value&&prepared.snapshot===snapshot&&prepared.key===arc27DraftKey(next);}
 function arc27RoleChanges(before,after){
  return Object.keys(after?.goals||{}).map(k=>({key:k,label:arc65Labels[k]||k,before:Number(before?.counts?.[k]||0),after:Number(after.counts?.[k]||0)})).filter(x=>x.before!==x.after);
@@ -11250,7 +11265,7 @@ function arc28Index(memo,rows,a){
  memo.rows=rows;memo.analysis=a;memo.index=index;memo.builds=(memo.builds||0)+1;return index;
 }
 function arc28Enabled(draft,off){return draft.filter(p=>!off.has(arc27DraftKey([p])));}
-function arc28Unique(pairs){const ids=pairs.flatMap(p=>[p.out,p.in].filter(Boolean));return pairs.every(p=>p.out||p.in)&&new Set(ids).size===ids.length;}
+function arc28Unique(pairs){const ids=pairs.flatMap(p=>[p.out,p.in].filter(Boolean));return pairs.every(p=>(p.out||p.in)&&Number.isSafeInteger(arc83Qty(p))&&arc83Qty(p)>0&&(arc83Qty(p)===1||(!p.out&&p.in)))&&new Set(ids).size===ids.length;}
 
 
 // Read saved candidate stores without creating missing properties or assigning cards.
@@ -11438,7 +11453,7 @@ async function arc32Seek(grid,id,canvas,alive,quick){
  const host=arc32Scroller(node),start=host.scrollTop||0,delta=arc32ScrollTarget(node,canvas()),end=Math.max(0,Math.min(Math.max(0,host.scrollHeight-host.clientHeight),start+delta));
  if(arc31Reduced())host.scrollTop=end;
  else {
-  const t=performance.now(),duration=Math.abs(delta)<2?30:740;
+  const t=performance.now(),duration=Math.abs(delta)<2?30:730;
   while(alive()){const u=Math.min(1,(performance.now()-t)/duration);host.scrollTop=start+(end-start)*(u*u*(3-2*u));if(u>=1)break;await arc32Frame();}
  }
  if(!alive())return null;
@@ -11528,7 +11543,36 @@ async function arc82Discover(d,z,out,signal,progress=()=>{},request=arc128Fetch)
  return {cards:[...found.values()],note:successful+'/'+terms.length+' targeted searches · '+found.size+' unowned candidates'+(successful<terms.length?' · partial':'')};
 }
 
-function arc82OpenSlots(d,z){return Math.max(0,arc84Progress(d,z).slots-(d.sb631Plans||[]).filter(p=>p.status==='pending'&&!p.outId).length);}
+// Forge-only plan: count definite lands, never count ramp or modal optional lands as land slots.
+function arc83Land(c){return arc161LandKind(c)==='land';}
+function arc83Qty(p){return p?.qty===undefined?1:p.qty;}
+function arc83Pending(d){return (d.sb631Plans||[]).filter(p=>p.status==='pending'&&!p.outId).reduce((n,p)=>n+arc83Qty(p),0);}
+function arc83LandBudget(d,z){
+ const commander=String(d.format).toLowerCase()==='commander',target=z.target||100;
+ const floor=Math.ceil(target*.36),spells=z.rows.filter(r=>!arc83Land(r.c));
+ const known=spells.filter(r=>r.c.mv!=null&&Number.isFinite(Number(r.c.mv))),n=known.reduce((a,r)=>a+r.n,0);
+ const avg=n?known.reduce((a,r)=>a+r.n*Number(r.c.mv),0)/n:null;
+ const early=arc172Model(z).early,high=known.filter(r=>Number(r.c.mv)>=5).reduce((a,r)=>a+r.n,0);
+ const pending=(d.sb631Plans||[]).filter(p=>p.status==='pending'&&!p.outId).reduce((a,p)=>a+(arc83Land(state.cards.find(c=>c.id===p.inId)||{})?arc83Qty(p):0),0);
+ const actual=z.rows.filter(r=>arc83Land(r.c)).reduce((a,r)=>a+r.n,0)+pending;
+ const fullEvidence=n>=Math.floor(target*.45)&&known.length===spells.length;
+ // Conservative: only lower than baseline with substantial known, cheap, repeatably accelerated spell package.
+ let goal=floor,reason='Default land reserve';
+ if(fullEvidence&&avg<=2&&early>=Math.ceil(target*.12)&&high<=n*.08){goal=Math.ceil(target*.34);reason='Low curve and abundant verified early repeatable ramp';}
+ else if(fullEvidence&&avg>=3.6&&high>=n*.18){goal=Math.ceil(target*.39);reason='Higher curve and substantial expensive spells';}
+ const missing=Math.max(0,goal-actual);
+ return {goal,floor,actual,missing,avg,early,reason,commander};
+}
+function arc83CanAdd(c,d,z,selected=0){
+ return !!c&&c.metaReady&&arc623Owned(c)&&arc637Free(c,d)&&selected<sb63Free(c)&&arc124Legal(c,z,d)&&selected<maxAssign(c,d)-Number(c.assign?.[d.id]||0);
+}
+function arc83Rank(c,z,land){
+ // Cheap shared strategic screening for spells, exact canonical projection on the bounded shortlist.
+ if(land)return 0;
+ return arc124SharedRank(c,z);
+}
+
+function arc82OpenSlots(d,z){return Math.max(0,arc84Progress(d,z).slots-arc83Pending(d));}
 function arc82RawHealth(z){const a=arcScoreAnalysis(z);return Math.max(0,Math.min(100,a.mana.points+a.strategy.points+a.rolePoints));}
 function arc81ScoreLabel(v,partial=false){return !Number.isFinite(v)?'Unrated':v===0?(partial?'0 est.':'Even'):Math.abs(v)<.005?(v>0?'+<0.01':'−<0.01'):arc24StudioDelta(v);}
 function arc80Rank(a,b){const av=Number.isFinite(a.v),bv=Number.isFinite(b.v);if(av!==bv)return av?-1:1;if(av&&a.v!==b.v)return b.v-a.v;return String(a.c.name).localeCompare(String(b.c.name))||String(a.c.id||'').localeCompare(String(b.c.id||''))||a.i-b.i;}
@@ -11623,7 +11667,7 @@ function arc24StudioOpen(d,initial='recommend'){
   const paint=(quick=fast)=>{
    cancelFlight();if(retained?.rect&&retained.node.isConnected&&choice.pairs[pairIndex].out===choice.pairs[0].out){nativeOrigin=retained.node;nativeOrigin.classList.add('a32lifted');}const token=journeyToken,pair=choice.pairs[pairIndex];cmp.replaceChildren();cmp.classList.remove('a77examining');
    const arts=[];for(const [id,label] of [[pair.out,'Remove'],[pair.in,'Add']]){if(!id){arts.push(null);continue;}
-    const c=cards.get(id),col=el('div',undefined,'a29compareCard'),art=arc24StudioArt(c);arc31Tint(col,c);arc31Sigil(col,true);art.classList.add('a31revealCard');if(art.querySelector('img'))art.querySelector('img').loading='eager';col.append(el('span',choice.selectOnly?(pair.out?'In your deck':'Incoming candidate'):label,'a30cardLabel'),art);art.setAttribute('role','button');art.tabIndex=0;art.setAttribute('aria-label','Examine '+c.name);const inspect=()=>{if(journeyPending)return;const impact=middle.querySelector('.a29quickImpact');if(!impact)return;const previous=impact.querySelector('.a81cardEvidence');if(previous?.dataset.card===id){previous.remove();impact.classList.remove('a81expanded');cmp.querySelectorAll('.a25card').forEach(x=>x.setAttribute('aria-pressed','false'));resize();return;}previous?.remove();cmp.querySelectorAll('.a25card').forEach(x=>x.setAttribute('aria-pressed',String(x===art)));const info=el('aside',undefined,'a81cardEvidence');info.dataset.card=id;info.dataset.side=label.toLowerCase();const entries=label==='Remove'?(choice.removalParts||choice.losses):(choice.additionParts||choice.benefits);let engines=[];try{if(livePrepared?.value){const delta=arc12Delta(cards.get(pair.out),cards.get(pair.in),projected,livePrepared.value);engines=(label==='Remove'?delta.lost:delta.gained||delta.added||[]).map(g=>arc12GroupName(g));}}catch{}const own=arc1749Parse(c).units.filter(u=>u.kind!=='Keyword ability candidate').slice(0,2).map(u=>u.raw);const detail=[...(engines.length?[engines.join(' · ')]:[]),...(entries?.length?[entries.join(' · ')]:[]),...own];detailPages(info,[[label==='Remove'?'What leaves with '+c.name:'What '+c.name+' brings',detail.filter(Boolean).join(' · ')||roleText(c)||'No quantified effect available'] ],()=>{info.remove();impact.classList.remove('a81expanded');art.setAttribute('aria-pressed','false');resize();});impact.append(info);impact.classList.add('a81expanded');info.animate?.([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:210,fill:'both'});resize();};art.onclick=inspect;art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}};cmp.append(col);arts.push(art);
+    const c=cards.get(id),col=el('div',undefined,'a29compareCard'),art=arc24StudioArt(c);arc31Tint(col,c);arc31Sigil(col,true);art.classList.add('a31revealCard');if(art.querySelector('img'))art.querySelector('img').loading='eager';col.append(el('span',(choice.selectOnly?(pair.out?'In your deck':choice.forge?'Planned addition':'Incoming candidate'):label)+(label==='Add'&&arc83Qty(pair)>1?' ×'+arc83Qty(pair):''),'a30cardLabel'),art);art.setAttribute('role','button');art.tabIndex=0;art.setAttribute('aria-label','Examine '+c.name);const inspect=()=>{if(journeyPending)return;const impact=middle.querySelector('.a29quickImpact');if(!impact)return;const previous=impact.querySelector('.a81cardEvidence');if(previous?.dataset.card===id){previous.remove();impact.classList.remove('a81expanded');cmp.querySelectorAll('.a25card').forEach(x=>x.setAttribute('aria-pressed','false'));resize();return;}previous?.remove();cmp.querySelectorAll('.a25card').forEach(x=>x.setAttribute('aria-pressed',String(x===art)));const info=el('aside',undefined,'a81cardEvidence');info.dataset.card=id;info.dataset.side=label.toLowerCase();const entries=label==='Remove'?(choice.removalParts||choice.losses):(choice.additionParts||choice.benefits);let engines=[];try{if(livePrepared?.value){const delta=arc12Delta(cards.get(pair.out),cards.get(pair.in),projected,livePrepared.value);engines=(label==='Remove'?delta.lost:delta.gained||delta.added||[]).map(g=>arc12GroupName(g));}}catch{}const own=arc1749Parse(c).units.filter(u=>u.kind!=='Keyword ability candidate').slice(0,2).map(u=>u.raw);const detail=[...(engines.length?[engines.join(' · ')]:[]),...(entries?.length?[entries.join(' · ')]:[]),...own];detailPages(info,[[label==='Remove'?'What leaves with '+c.name:'What '+c.name+' brings',detail.filter(Boolean).join(' · ')||roleText(c)||'No quantified effect available'] ],()=>{info.remove();impact.classList.remove('a81expanded');art.setAttribute('aria-pressed','false');resize();});impact.append(info);impact.classList.add('a81expanded');info.animate?.([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:210,fill:'both'});resize();};art.onclick=inspect;art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}};cmp.append(col);arts.push(art);
    }
    const alive=()=>token===journeyToken&&validFrame()&&liveChoice===choice;
    function reveal(node,source){if(!alive())return;if(!valid()){clearLive();resize();return;}haze.hidden=true;journeyPending=false;live.classList.remove('a32measuring','a79inflight');live.classList.add('a32arrived');live.hidden=false;dock.classList.add('a30previewing');if(node&&source){nativeOrigin=node;node.classList.remove('a32locating');node.classList.add('a32lifted');}else if(pair.out)bar.firstChild.textContent=(choice.title||'Swap preview')+' · Original not visible';for(const col of cmp.children)col.classList.add('a79landed');returnArt=arts[0];returnPair=pair;returnIncoming=arts[1];returnTile=pairIndex;numberLabel(feedback,arc31Health(z.score,projected.score,arc28Enabled(draft,disabled).length,draft.length));resize();}
@@ -11639,7 +11683,7 @@ function arc24StudioOpen(d,initial='recommend'){
    (async()=>{
     await arc32Frame();if(!alive())return;
     const prior=retained?.rect&&retained.node.isConnected&&pair.out===choice.pairs[0].out?retained:null;const node=prior?.node||(pair.out?await arc32Seek(grid,pair.out,sourceCanvas,alive,quick):null);if(!alive())return;
-    let source=arc32Source(node,sourceCanvas());if(node&&source&&!prior){nativeOrigin=node;node.classList.add('a32locating');await arc32Wait(20);if(!alive())return;}
+    let source=arc32Source(node,sourceCanvas());if(node&&source&&!prior){nativeOrigin=node;node.classList.add('a32locating');if(!alive())return;}
     source=prior?{full:prior.rect,visible:prior.rect,face:null}:arc32Source(node,sourceCanvas());const dest=arts.map(a=>a?arc30Rect(a.getBoundingClientRect()):null);
     const hr=live.getBoundingClientRect();Object.assign(haze.style,{left:hr.left+'px',top:hr.top+'px',width:hr.width+'px',height:hr.height+'px'});haze.hidden=false;haze.animate?.([{opacity:0,transform:'scale(.965)'},{opacity:1,transform:'scale(1)'}],{duration:650,delay:15,easing:'ease-out',fill:'both'});
     if((pair.out&&!dest[0])||(pair.in&&!dest[1])){reveal(node,source);return;}
@@ -11647,9 +11691,9 @@ function arc24StudioOpen(d,initial='recommend'){
     const inc=retainedIncoming&&pair.in===choice.pairs[0].in?retainedIncoming:tile?.full;
     if(source){
      const p=heldOutgoing||arc32Proxy(cards.get(pair.out),source,source.full);if(!heldOutgoing)proxies.push(p);node.classList.remove('a32locating');node.classList.add('a32lifted');
-     const outgoing=p.animate(arc32FlightFrames(source.full,dest[0],arc32Clip(source.full,source.visible)),{duration:prior?420:690,easing:'cubic-bezier(.22,.68,.25,1)',fill:'forwards'});flight.push(outgoing);
+     const outgoing=p.animate(arc32FlightFrames(source.full,dest[0],arc32Clip(source.full,source.visible)),{duration:prior?420:690,easing:'cubic-bezier(.25,.56,.3,1)',fill:'forwards'});flight.push(outgoing);
     }
-    if(inc&&pair.in){const incoming=heldIncoming||arc32Proxy(cards.get(pair.in),null,inc);if(!heldIncoming)proxies.push(incoming);flight.push(incoming.animate(arc33IncomingFrames(inc,dest[1],retainedIncoming?'inset(0px)':arc32Clip(tile.full,tile.visible)),{duration:prior?420:690,delay:pair.out?65:0,easing:'cubic-bezier(.22,.68,.25,1)',fill:'both'}));}
+    if(inc&&pair.in){const incoming=heldIncoming||arc32Proxy(cards.get(pair.in),null,inc);if(!heldIncoming)proxies.push(incoming);flight.push(incoming.animate(arc33IncomingFrames(inc,dest[1],retainedIncoming?'inset(0px)':arc32Clip(tile.full,tile.visible)),{duration:prior?420:690,delay:pair.out?65:0,easing:'cubic-bezier(.25,.56,.3,1)',fill:'both'}));}
     await Promise.all(flight.map(a=>Promise.resolve(a.finished).catch(()=>{})));if(!alive())return;
     reveal(node,source);for(const p of proxies)p.remove();proxies=[];for(const a of flight)a.cancel();flight=[];
     // Only the landed outgoing art is immediately visible; the comparison grows around it.
@@ -11658,7 +11702,7 @@ function arc24StudioOpen(d,initial='recommend'){
   };
   if(choice.pairs.length>1){const nav=el('div',undefined,'a29pairNav');const label=el('span','1 / '+choice.pairs.length);const prev=btn('‹',()=>{pairIndex=(pairIndex+choice.pairs.length-1)%choice.pairs.length;label.textContent=(pairIndex+1)+' / '+choice.pairs.length;paint(true);}),next=btn('›',()=>{pairIndex=(pairIndex+1)%choice.pairs.length;label.textContent=(pairIndex+1)+' / '+choice.pairs.length;paint(true);});prev.setAttribute('aria-label','Previous swap in plan');next.setAttribute('aria-label','Next swap in plan');nav.append(prev,label,next);middle.append(nav);}
   const action=el('div',undefined,'a29liveActions'),value=livePrepared?.value;
-  if(choice.selectOnly){const impact=el('div',undefined,'a29quickImpact a71why');const removal=choice.prepared?.value||prepare(choice.pairs)?.value;impact.append(el('strong',choice.scoreLabel|| (removal?'Projected Deck Health '+arc24StudioDelta(removal.score-projected.score):'Impact unavailable')),el('small',choice.reason||'Choose a counterpart below. No changes staged.'));middle.append(impact);action.classList.add('a73candidateActions');action.append(btn('Return card',returnLive),btn('Explore replacements',returnLive,'a24primary'));live.append(action);resize();paint();return;}
+  if(choice.selectOnly){const impact=el('div',undefined,'a29quickImpact a71why');const removal=choice.prepared?.value||prepare(choice.pairs)?.value;impact.append(el('strong',choice.scoreLabel|| (removal?'Projected Deck Health '+arc24StudioDelta(removal.score-projected.score):'Impact unavailable')),el('small',choice.reason||'Choose a counterpart below. No changes staged.'));middle.append(impact);action.classList.add('a73candidateActions');action.append(btn('Return card',returnLive));if(!choice.forge)action.append(btn('Explore replacements',returnLive,'a24primary'));live.append(action);resize();paint();return;}
   const score=el('small',value?'Preview '+projected.score+' → '+value.score+' ('+arc24StudioDelta(value.score-projected.score)+')':'Cannot stage · conflict or unavailable');score.setAttribute('aria-label',value?'Unstaged preview deck health: '+projected.score+' to '+value.score:'Preview cannot be staged');const stageButton=btn('Stage',()=>{if(stage(choice.pairs,livePrepared)){clearLive();resize();}else score.textContent='Cannot stage this change';},'a24primary');stageButton.disabled=!value||!!choice.purchase;stageButton.setAttribute('aria-label','Stage proposed change; does not modify deck');
   {const changes=value?arc27RoleChanges(projected,value):[];const brief=[changes.find(c=>c.after>c.before),changes.find(c=>c.after<c.before)].filter(Boolean).map(c=>c.label+' '+arc24StudioDelta(c.after-c.before)).join(' · ');const reason=[choice.benefits?.[0],choice.losses?.[0]].filter(Boolean).join(' · ')||brief||choice.reason||'No measured role-count difference; tap a card for its abilities.';const impact=el('div',undefined,'a29quickImpact a71why');impact.append(el('strong',choice.scoreLabel||'Projected Deck Health'),el('small',reason));middle.append(impact);}action.append(score);if(choice.purchase){action.append(btn('Purchasing',()=>{if(draft.length){feedback.textContent='Review staged changes before saving a purchase plan.';return;}const p=choice.pairs[0],c=cards.get(p.in),out=cards.get(p.out);if(!c||!out||!requireValid())return;if(!confirm('Save purchase intention for '+c.name+' replacing '+out.name+'? No cards are assigned, reserved or moved.'))return;const entry={outId:out.id,outName:out.name,inId:null,sid:c.sid||null,name:c.name,img:c.img,shopping:true};entry.key=arcConsideringKey(entry);const old=d.consider124||[];if(arc124StoreConsidering(d,[...old.filter(x=>x.key!==entry.key),entry])){cleanup();render();ArcSupplement.wish();}}));}else action.append(stageButton);live.append(action);resize();paint();
  }
@@ -11681,7 +11725,7 @@ function arc24StudioOpen(d,initial='recommend'){
   const viewBlock=el('div',undefined,'a81deckView');layersPanel(viewBlock);drawer.append(viewBlock);
   const compare=btn(originalView?'Show proposed outlines':'Show original',()=>{originalView=!originalView;refreshPreview();renderChanges();});compare.setAttribute('aria-pressed',String(originalView));drawer.append(compare);
   for(const c of arc27RoleChanges(z,projected))drawer.append(el('p',c.label+' '+c.before+' → '+c.after+' ('+arc24StudioDelta(c.after-c.before)+')','a28role'));
-  draft.forEach((p,i)=>{const off=disabled.has(arc27DraftKey([p])),q=el('section',undefined,'a24change');q.classList.toggle('a28off',off);const art=el('div',undefined,'a26ChangeArt');if(p.out)art.append(arc24StudioArt(cards.get(p.out)));if(p.out&&p.in)art.append(el('span','→'));if(p.in)art.append(arc24StudioArt(cards.get(p.in)));const line=el('div',undefined,'a28layerActions'),t=btn(off?'Enable':'Disable',()=>arc28ToggleLayer(i));t.setAttribute('aria-pressed',String(!off));t.setAttribute('aria-label',(off?'Enable ':'Disable ')+(cards.get(p.in||p.out)?.name||'Card'));line.append(t,btn('Edit',()=>{if(off){feedback.textContent='Enable this swap before editing it.';return;}focusTool('manual');editIndex=i;manualType=p.out&&p.in?'swap':p.in?'add':'remove';renderPanel();}));q.append(art,el('strong',p.out&&p.in?cards.get(p.out).name+' → '+cards.get(p.in).name:p.in?'Add '+cards.get(p.in).name:'Remove '+cards.get(p.out).name),line,btn('Undo change',()=>remove(i)));drawer.append(q);});
+  draft.forEach((p,i)=>{const off=disabled.has(arc27DraftKey([p])),q=el('section',undefined,'a24change');q.classList.toggle('a28off',off);const art=el('div',undefined,'a26ChangeArt');if(p.out)art.append(arc24StudioArt(cards.get(p.out)));if(p.out&&p.in)art.append(el('span','→'));if(p.in)art.append(arc83Qty(p)>1?window.Arc86.stackCard(cards.get(p.in),arc83Qty(p),null,{artOnly:true}):arc24StudioArt(cards.get(p.in)));const line=el('div',undefined,'a28layerActions'),t=btn(off?'Enable':'Disable',()=>arc28ToggleLayer(i));t.setAttribute('aria-pressed',String(!off));t.setAttribute('aria-label',(off?'Enable ':'Disable ')+(cards.get(p.in||p.out)?.name||'Card'));line.append(t,btn('Edit',()=>{if(off){feedback.textContent='Enable this swap before editing it.';return;}focusTool('manual');editIndex=i;manualType=p.out&&p.in?'swap':p.in?'add':'remove';renderPanel();}));q.append(art,el('strong',p.out&&p.in?cards.get(p.out).name+' → '+cards.get(p.in).name:p.in?'Add '+cards.get(p.in).name:'Remove '+cards.get(p.out).name),line,btn('Undo change',()=>remove(i)));drawer.append(q);});
   if(!draft.length)drawer.append(el('p','Nothing staged. Choose a recommendation.'));
   else drawer.append(btn('Undo last',()=>restoreDraft(undoStack,redoStack)),btn('Discard draft',()=>{if(confirm('Discard all proposed changes?')){remember();clearLive();draft=[];disabled.clear();projected=z;refreshPreview();renderChanges();pulseChange(true);}}),btn('Review & approve changes',()=>{if(!requireValid())return;if(disabled.size){feedback.textContent='Enable or remove disabled swaps before approval.';return;}if(!confirm('Approve '+draft.length+' pending physical change(s)? Your digital assignments remain unchanged until each physical change is confirmed in Deck History.'))return;try{arc72Queue(d,z,draft,snapshot);draft=[];cleanup();render();}catch(e){feedback.textContent=e.message;}},'a24primary'));if(undoStack.length&&!draft.length)drawer.append(btn('Undo',()=>restoreDraft(undoStack,redoStack)));if(redoStack.length)drawer.append(btn('Redo',()=>restoreDraft(redoStack,undoStack)));
  }
@@ -11774,44 +11818,81 @@ function arc24StudioOpen(d,initial='recommend'){
  slots=Math.min(slots,arc82OpenSlots(d,projected));
  const token={};forgeRun=token;
  const chosen=[],ratings=new Map(),used=new Set(draft.flatMap(p=>[p.in,p.out])),pool=state.cards.filter(c=>!used.has(c.id)&&c.metaReady&&arc623Owned(c)&&arc637Free(c,d));
- let base=projected,done=0,slice=performance.now();const total=slots*pool.length,job=calculation=arc81Progress(d,'Forging your deck',()=>{forgeRun=null;renderPanel();},total);
+ const spells=pool.filter(c=>arc161LandKind(c)==='nonland'),lands=pool.filter(arc83Land),picked=new Map();
+ let base=projected,done=0,slice=performance.now(),evaluations=0;
+ const initial=arc83LandBudget(d,base),maxReserve=Math.max(initial.goal,Math.ceil(base.target*.39));
+ const shortage=Math.max(0,maxReserve-initial.actual),initialSpellBudget=Math.max(0,slots-shortage);
+ const job=calculation=arc81Progress(d,'Forging your deck',()=>{forgeRun=null;renderPanel();},slots);
  const alive=()=>forgeRun===token&&mode==='forge'&&validFrame();
+ const count=()=>chosen.reduce((n,p)=>n+arc83Qty(p),0);
+ let shortlist=[],lastRank=-100;
+ async function pause(phase){if(performance.now()-slice>=12){job.update(done,slots,phase);await new Promise(r=>setTimeout(r,0));slice=performance.now();}return alive()&&valid();}
+ async function pick(land,phase){
+  let best=null,eligible=(land?lands:spells).filter(c=>arc83CanAdd(c,d,base,picked.get(c.id)||0)&&(!picked.has(c.id)||land));
+  // Re-screen every four selections. Include distinct role candidates so a single strategy cannot consume the whole shortlist.
+  if(!land){
+   if(done-lastRank>=4||!shortlist.some(c=>eligible.includes(c))){
+    const ranked=[];for(const c of eligible){ranked.push({c,n:arc83Rank(c,base,false)});if(!await pause(phase))return false;}
+    ranked.sort((a,b)=>b.n-a.n||a.c.name.localeCompare(b.c.name));const ids=new Set(),select=r=>{if(r&&!ids.has(r.c.id)){ids.add(r.c.id);return true;}return false;};
+    shortlist=ranked.slice(0,12).filter(select).map(r=>r.c);
+    for(const role of ['ramp','draw','interaction','protection','creatures'])for(const r of ranked.filter(r=>roles(r.c)[role]).slice(0,2))if(select(r))shortlist.push(r.c);
+    lastRank=done;
+   }
+   const ids=new Set(eligible.map(c=>c.id));const short=shortlist.filter(c=>ids.has(c.id));if(short.length)eligible=short;
+  }
+  for(const c of eligible){
+   if(!alive())return false;const v=arc82Hypothetical(d,base,null,c);evaluations++;
+   if(v){const raw=arc82RawHealth(v);if(!best||raw>best.raw||(raw===best.raw&&c.name.localeCompare(best.c.name)<0))best={c,v,raw};}
+   if(!await pause(phase))return false;
+  }
+  if(!best)return false;
+  const rating=arc82Utility(null,best.c,base,best.v),id=best.c.id,old=chosen.find(p=>p.in===id);
+  if(old)old.qty=arc83Qty(old)+1;else chosen.push({out:null,in:id});
+  picked.set(id,(picked.get(id)||0)+1);
+  const prev=ratings.get(id);ratings.set(id,prev&&rating?{total:Math.round((prev.total+rating.total)*10)/10,complete:prev.complete&&rating.complete}:rating);
+  base=best.v;done=count();job.update(done,slots,phase);return true;
+ }
  try{
  await new Promise(r=>setTimeout(r,0));
- for(let i=0;i<slots&&alive();i++){
-  let best=null;
-  for(const c of pool){
-   if(!alive())return;done++;
-   if(!used.has(c.id)&&arc124Legal(c,base,d)){
-    const v=arc82Hypothetical(d,base,null,c);
-    if(v){const raw=arc82RawHealth(v);if(!best||raw>best.raw||(raw===best.raw&&c.name.localeCompare(best.c.name)<0))best={c,v,raw};}
-   }
-   if(performance.now()-slice>=12){job.update(done,total,'Evaluating slot '+(i+1)+' of '+slots);await new Promise(r=>setTimeout(r,0));slice=performance.now();if(!valid())return;}
-  }
-  if(!best)break;
-  ratings.set(best.c.id,arc82Utility(null,best.c,base,best.v));
-  chosen.push({out:null,in:best.c.id});used.add(best.c.id);base=best.v;
+ for(let i=0;i<initialSpellBudget&&alive();i++)if(!await pick(false,'Building strategic spell package'))break;
+ if(!alive()||!valid())return;
+ // Reassess after spell selection, then add only the spells allowed by the calculated reserve.
+ let budget=arc83LandBudget(d,base);
+ while(alive()&&count()<slots-Math.max(0,budget.goal-initial.actual)){
+  if(!await pick(false,'Balancing spell roles and curve'))break;
+  budget=arc83LandBudget(d,base);
+ }
+ // If the last spell shifts the target upward, reserve the extra slot instead of stealing it.
+ while(count()>slots-Math.max(0,budget.goal-initial.actual)&&chosen.length){
+  const p=chosen.pop();picked.delete(p.in);ratings.delete(p.in);base=chosen.length?prepare(chosen)?.value:projected;if(!base)throw Error('Unable to rebalance proposal');budget=arc83LandBudget(d,base);done=count();
+ }
+ const needed=Math.max(0,budget.goal-initial.actual);
+ while(alive()&&count()<slots&&chosen.filter(p=>arc83Land(cards.get(p.in))).reduce((n,p)=>n+arc83Qty(p),0)<needed){
+  if(!await pick(true,'Selecting lands for mana requirements'))break;
  }
  if(!alive()||!valid())return;
  const verified=chosen.length?prepare(chosen):null;
  if(chosen.length&&!verified)throw Error('Proposal failed final legality and inventory validation. No changes staged.');
- job.update(total,total,'Validating completion proposal');
+ const landAdds=chosen.filter(p=>arc83Land(cards.get(p.in))).reduce((n,p)=>n+arc83Qty(p),0),spellAdds=count()-landAdds,remaining=slots-count(),landShort=Math.max(0,needed-landAdds);
+ job.update(slots,slots,'Validating completion proposal');
  function show(){
   panel.replaceChildren();const head=el('div',undefined,'a82forgeSummary');
-  head.append(el('h3',chosen.length+' proposed additions'),el('small','Deck Health '+projected.score+' → '+(verified?.value.score??projected.score),'a24meta'));
-  panel.append(head);
+  head.append(el('h3',count()+' proposed additions'),el('small','Health '+projected.score+' → '+(verified?.value.score??projected.score),'a24meta'));
+  const balance=el('div',spellAdds+' spells · '+landAdds+' lands · '+budget.goal+' land target'+(budget.goal<budget.floor?' · low curve':budget.goal>budget.floor?' · high curve':''),'a83forgeBalance');balance.title=budget.reason+(budget.avg==null?'':' · Mean MV '+budget.avg.toFixed(2))+' · '+budget.early+' verified early ramp';
+  head.append(balance);panel.append(head);
+  const strip=el('div',undefined,'a24strip a71shelf a82forgeStrip');
   if(chosen.length){
-   const strip=el('div',undefined,'a24strip a71shelf a82forgeStrip');
    for(let i=0;i<chosen.length;i++){
-    const pair=chosen[i],c=cards.get(pair.in),u=ratings.get(c.id),tile=btn('',()=>openLive(tile,{title:c.name,pairs:[pair],scoreLabel:'Construction step '+(i+1)+' · addition utility '+arc81ScoreLabel(u?.total,!u?.complete),reason:'Part of the proposed construction. Review the full plan before staging.' ,selectOnly:true,prepared:{value:verified.value}}),'a24option a71tile');
-    tile.title=c.name;tile.setAttribute('aria-label',c.name+' · construction step '+(i+1)+' · addition utility '+arc81ScoreLabel(u?.total,!u?.complete));const label=el('strong',arc81ScoreLabel(u?.total,!u?.complete),'a80score');label.dataset.sign=Number.isFinite(u?.total)?u.total>0?'positive':u.total<0?'negative':'zero':'unknown';tile.append(arc24StudioArt(c),label);strip.append(tile);
+    const pair=chosen[i],c=cards.get(pair.in),u=ratings.get(c.id),q=arc83Qty(pair),labelText=arc81ScoreLabel(u?.total,!u?.complete),tile=btn('',()=>openLive(tile,{title:c.name+(q>1?' ×'+q:''),pairs:[pair],scoreLabel:'Addition utility '+labelText,reason:arc83Land(c)?'Mana base · '+budget.reason:'Strategic spell package · '+arc124AdditionNote(c,projected),forge:true,selectOnly:true,prepared:{value:verified.value}}),'a24option a71tile');
+    tile.title=c.name;tile.setAttribute('aria-label',c.name+' · '+q+' copies · addition utility '+labelText);const label=el('strong',labelText,'a80score');label.dataset.sign=Number.isFinite(u?.total)?u.total>0?'positive':u.total<0?'negative':'zero':'unknown';tile.append(window.Arc86.stackCard(c,q,null,{artOnly:true}),label);strip.append(tile);
    }
    panel.append(strip);
-   const actions=el('div',undefined,'a82forgeActions');
-   actions.append(btn('Review plan',()=>openLive(strip,{title:'Completion proposal · '+chosen.length+' additions',pairs:chosen,prepared:verified,scoreLabel:'Projected Deck Health',reason:'Review each proposed addition. Stage only when ready.'}),'a24primary'),btn('Back',renderPanel));panel.append(actions);
-   if(chosen.length<slots)panel.append(el('small',(slots-chosen.length)+' planned slots remain · no other eligible owned copies.','a24meta'));
-  }else panel.append(el('p','No legal owned additions found.','a24meta'),btn('Back',renderPanel));
-  resize();
+  }
+  const actions=el('div',undefined,'a82forgeActions');
+  if(chosen.length)actions.append(btn('Review plan',()=>openLive(strip,{title:'Completion proposal · '+count()+' additions',pairs:chosen,forge:true,prepared:verified,scoreLabel:'Projected Deck Health',reason:spellAdds+' spells · '+landAdds+' lands. '+budget.reason+(landShort?' · '+landShort+' lands still needed.':'')}),'a24primary'));
+  actions.append(btn('Back',renderPanel));panel.append(actions);
+  if(remaining)panel.append(el('small',remaining+' open · '+Math.min(remaining,landShort)+' reserved for missing lands','a24meta'));
+  panel.dataset.forgeEvaluations=String(evaluations);panel.dataset.forgeLandTarget=String(budget.goal);panel.dataset.forgeLands=String(landAdds);panel.dataset.forgeSpells=String(spellAdds);resize();
  }
  show();
  }catch(e){if(alive()){panel.replaceChildren(el('p','Evaluation interrupted: '+e.message),btn('Back',renderPanel));resize();}}finally{job.end();if(calculation===job)calculation=null;if(forgeRun===token)forgeRun=null;}
