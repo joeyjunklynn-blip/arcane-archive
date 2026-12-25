@@ -1,12 +1,18 @@
 name: Publish Arcane Archive Card Catalog
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - arcane/cp53-catalog-verify
+    paths:
+      - .github/workflows/card-catalog.yml
   schedule:
     - cron: "37 10 * * *"
 permissions:
   contents: write
 concurrency:
-  group: arcane-card-catalog
+  group: arcane-card-catalog-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   publish:
@@ -15,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          persist-credentials: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,15 +30,133 @@ jobs:
           node-version: 22
       - name: Extract shared ability parser from Beta
         run: |
+          mkdir -p "$RUNNER_TEMP/arcane-parser"
+          cat > "$RUNNER_TEMP/arcane-parser/package.json" <<'PACKAGE'
+          {
+            "dependencies": {
+              "acorn": "^8.15.0",
+              "eslint-scope": "^8.4.0"
+            }
+          }
+          PACKAGE
+          cat > "$RUNNER_TEMP/arcane-parser/package-lock.json" <<'LOCK'
+          {
+            "name": "parser-deps",
+            "lockfileVersion": 3,
+            "requires": true,
+            "packages": {
+              "": {
+                "dependencies": {
+                  "acorn": "^8.15.0",
+                  "eslint-scope": "^8.4.0"
+                }
+              },
+              "node_modules/acorn": {
+                "version": "8.15.0",
+                "resolved": "https://registry.npmjs.org/acorn/-/acorn-8.15.0.tgz",
+                "integrity": "sha512-NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg==",
+                "license": "MIT",
+                "bin": {
+                  "acorn": "bin/acorn"
+                },
+                "engines": {
+                  "node": ">=0.4.0"
+                }
+              },
+              "node_modules/eslint-scope": {
+                "version": "8.4.0",
+                "resolved": "https://registry.npmjs.org/eslint-scope/-/eslint-scope-8.4.0.tgz",
+                "integrity": "sha512-sNXOfKCn74rt8RICKMvJS7XKV/Xk9kA7DyJr8mJik3S7Cwgy3qlkkmyS2uQB3jiJg6VNdZd/pDBJu0nvG2NlTg==",
+                "license": "BSD-2-Clause",
+                "dependencies": {
+                  "esrecurse": "^4.3.0",
+                  "estraverse": "^5.2.0"
+                },
+                "engines": {
+                  "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/eslint"
+                }
+              },
+              "node_modules/esrecurse": {
+                "version": "4.3.0",
+                "resolved": "https://registry.npmjs.org/esrecurse/-/esrecurse-4.3.0.tgz",
+                "integrity": "sha512-KmfKL3b6G+RXvP8N1vr3Tq1kL/oCFgn2NYXEtqP8/L3pKapUA4G8cFVaoF3SU323CD4XypR/ffioHmkti6/Tag==",
+                "license": "BSD-2-Clause",
+                "dependencies": {
+                  "estraverse": "^5.2.0"
+                },
+                "engines": {
+                  "node": ">=4.0"
+                }
+              },
+              "node_modules/estraverse": {
+                "version": "5.3.0",
+                "resolved": "https://registry.npmjs.org/estraverse/-/estraverse-5.3.0.tgz",
+                "integrity": "sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==",
+                "license": "BSD-2-Clause",
+                "engines": {
+                  "node": ">=4.0"
+                }
+              }
+            }
+          }
+          LOCK
+          cat > "$RUNNER_TEMP/arcane-parser/extract.cjs" <<'JAVASCRIPT'
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const acorn=require('acorn'),scope=require('eslint-scope');
+          const html=fs.readFileSync(process.argv[2]||'beta.html','utf8');
+          const js=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).join('\n');
+          const tree=acorn.parse(js,{ecmaVersion:'latest',allowHashBang:true,ranges:true});
+          const defs=new Map();
+          for(const n of tree.body){
+           if(n.type==='FunctionDeclaration')defs.set(n.id.name,n);
+           if(n.type==='VariableDeclaration')for(const d of n.declarations)if(d.id.type==='Identifier')defs.set(d.id.name,n);
+          }
+          const roots=['metadata','arc3413Key','arc1749Parse'];
+          for(const id of ['arc91Acts','arc91Supplement'])if(defs.has(id))roots.push(id);
+          const selected=new Set();
+          const globals=new Set(['Array','Boolean','Date','Error','Infinity','JSON','Map','Math','NaN','Number','Object','RegExp','Set','String','Symbol','TypeError','undefined','parseInt','parseFloat','isNaN','isFinite','Intl','BigInt','WeakMap','WeakSet']);
+          function add(id){const n=defs.get(id);if(!n)throw Error('Missing dependency '+id);selected.add(n);}
+          roots.forEach(add);let shared;
+          for(;;){
+           shared=[...selected].sort((a,b)=>a.start-b.start).map(n=>js.slice(n.start,n.end)).join('\n');
+           const parsed=acorn.parse(shared,{ecmaVersion:'latest',ranges:true});
+           const refs=scope.analyze(parsed,{ecmaVersion:2024,sourceType:'script',optimistic:true,ignoreEval:true}).globalScope.through;
+           const free=[...new Set(refs.map(r=>r.identifier.name))].sort(),unknown=free.filter(x=>!defs.has(x)&&!globals.has(x));
+           if(unknown.length)throw Error('Unresolved parser global(s): '+unknown.join(', '));
+           const before=selected.size;for(const x of free)if(defs.has(x))add(x);if(selected.size===before)break;
+          }
+          const rev=crypto.createHash('sha256').update(shared).digest('hex');
+          const target=process.argv[3]||'/tmp';
+          const path=require('node:path');
+          const declared=defs.get('arc350Revision')?.declarations.find(d=>d.id.name==='arc350Revision')?.init?.value;
+          const sourceHash=crypto.createHash('sha256').update(html).digest('hex');
+          const legacyBeta={
+           html:'d61ecac145fa229e4c6e2b47d8181bc3022b749ae79047276f847ef7057d38c0',
+           declared:'8bd6102f4304bfe3e9e3447e5a1ca93011d32d1e9cf2b13eb8ba88974680d8a7',
+           closure:'febb61954aa296bdd6f86b5c53cc84a700e939c8d209c2e4cfac6767dcd6606e',
+          };
+          const compatibleLegacy=sourceHash===legacyBeta.html&&declared===legacyBeta.declared&&rev===legacyBeta.closure;
+          if(declared!==rev&&!compatibleLegacy)throw Error('Beta and extracted parser revision mismatch: '+declared+' versus '+rev);
+          fs.writeFileSync(path.join(target,'arcane-profile-revision'),declared);
+          fs.writeFileSync(path.join(target,'arcane-profile-closure'),rev);
+          const runner=`const fs=require('node:fs');const rows=JSON.parse(fs.readFileSync(0,'utf8'));const canon=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);let matched=0,missing=0,mismatch=0;const verify=process.argv.includes('--verify');for(const row of rows){const c={name:row.name,...metadata(row)},key=arc3413Key(c),profile=arc1749Parse(c);if(verify){if(!row.arcAbility)missing++;else if(row.arcAbility.revision!==process.argv[3]||row.arcAbility.key!==key||canon(row.arcAbility.profile)!==canon(profile))mismatch++;else matched++;}else row.arcAbility={key,profile};}process.stdout.write(JSON.stringify(verify?{count:rows.length,matched,missing,mismatch}:rows));`;
+          fs.writeFileSync(path.join(target,'arcane-profile.cjs'),shared+'\n'+runner);
+          console.log(rev, [...selected].map(n=>n.id?.name||n.declarations.map(d=>d.id.name).join(',')).join(' '));
+          JAVASCRIPT
+          npm ci --prefix "$RUNNER_TEMP/arcane-parser" --ignore-scripts --no-audit --no-fund
+          node "$RUNNER_TEMP/arcane-parser/extract.cjs" beta.html "$RUNNER_TEMP"
+          node "$RUNNER_TEMP/arcane-profile.cjs" <<'JSON' > "$RUNNER_TEMP/arcane-smoke.json"
+          [{"name":"Catalog fixture","type_line":"Creature — Bird","oracle_text":"Whenever another creature you control enters, draw a card.","keywords":[]}]
+          JSON
           python - <<'PYTHON'
+          import json, os
           from pathlib import Path
-          import hashlib
-          s=Path('beta.html').read_text()
-          pairs=[('const arc1749Signals=', 'function arc1749Deck('), ('function arc26Fields(', 'const arc26Report='), ('function metadata(c){', 'function visibleCards('), ('function arc3413Key(', 'arc1749Parse=function(c)')]
-          shared='\n'.join(s[s.index(a):s.index(b,s.index(a))].strip() for a,b in pairs)
-          revision=hashlib.sha256(shared.encode()).hexdigest()
-          Path('/tmp/arcane-profile.cjs').write_text(shared+"\n"+"const fs=require('node:fs');const rows=JSON.parse(fs.readFileSync(0,'utf8'));const canon=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);let matched=0,missing=0,mismatch=0;const verify=process.argv.includes('--verify');for(const row of rows){const c={name:row.name,...metadata(row)},key=arc3413Key(c),profile=arc1749Parse(c);if(verify){if(!row.arcAbility)missing++;else if(row.arcAbility.revision!==process.argv[3]||row.arcAbility.key!==key||canon(row.arcAbility.profile)!==canon(profile))mismatch++;else matched++;}else row.arcAbility={key,profile};}process.stdout.write(JSON.stringify(verify?{count:rows.length,matched,missing,mismatch}:rows));")
-          Path('/tmp/arcane-profile-revision').write_text(revision)
+          fixture = json.loads((Path(os.environ['RUNNER_TEMP'])/'arcane-smoke.json').read_text())[0]
+          unit = fixture['arcAbility']['profile']['units'][0]
+          assert unit['semantic'] and unit['qualifiedEntry']['type'] == 'creature'
           PYTHON
       - name: Build and validate compact Scryfall catalog
         run: |
@@ -45,6 +169,10 @@ jobs:
           KEYS=('id','oracle_id','name','games','layout','type_line','oracle_text','keywords','colors','color_identity','power','toughness','cmc','mana_cost','legalities','game_changer','released_at','image_uris','set_name','collector_number','scryfall_uri','prices')
           FACE_KEYS=('name','oracle_text','type_line','mana_cost','colors','power','toughness','image_uris')
           FORMATS=('commander','standard')
+          WORK=pathlib.Path(os.environ['RUNNER_TEMP'])
+          PROFILE=WORK/'arcane-profile.cjs'
+          REVISION=WORK/'arcane-profile-revision'
+          CLOSURE=WORK/'arcane-profile-closure'
           
           def compact(c):
               row={k:c[k] for k in KEYS if k in c}
@@ -73,8 +201,8 @@ jobs:
               previous=json.loads(current.read_text()) if current.exists() else None
               if previous and len(rows)<previous['count']*0.98: raise ValueError('Unexpected catalog shrink; previous publication retained')
               if len(rows)<minimum: raise ValueError('Refusing to publish unexpectedly small catalog')
-              revision=pathlib.Path("/tmp/arcane-profile-revision").read_text().strip()
-              rows=json.loads(subprocess.check_output(["node","/tmp/arcane-profile.cjs"],input=json.dumps(rows,ensure_ascii=False).encode()))
+              revision=REVISION.read_text().strip()
+              rows=json.loads(subprocess.check_output(["node",str(PROFILE)],input=json.dumps(rows,ensure_ascii=False).encode()))
               for row in rows:
                   row["arcAbility"]["revision"]=revision
                   assert isinstance(row["arcAbility"]["profile"]["units"],list)
@@ -95,7 +223,7 @@ jobs:
               ids=set();count=0;matched=missing=mismatch=0
               for s in shards:
                   b=(stage/s['file']).read_bytes();assert hashlib.sha256(b).hexdigest()==s['sha256'];batch=json.loads(b);assert len(batch)==s['count'];count+=len(batch)
-                  audit=json.loads(subprocess.check_output(['node','/tmp/arcane-profile.cjs','--verify',revision],input=b));assert audit['count']==len(batch)
+                  audit=json.loads(subprocess.check_output(['node',str(PROFILE),'--verify',revision],input=b));assert audit['count']==len(batch)
                   matched+=audit['matched'];missing+=audit['missing'];mismatch+=audit['mismatch']
                   for c in batch:
                       assert c['oracle_id'] not in ids;ids.add(c['oracle_id']);assert 'paper' in c['games'];assert tuple(f for f in FORMATS if c['legalities'][f]=='legal')==s['formats'];assert ''.join(x for x in 'WUBRG' if x in c['color_identity'])==s['identity']
@@ -103,7 +231,7 @@ jobs:
               if matched!=count or missing or mismatch: raise ValueError(f'Ability audit failed: {matched}/{count}, {missing} missing, {mismatch} mismatched')
               size=sum(len(c[3]) for c in chunks)
               if size>150_000_000: raise ValueError('Catalog exceeds 150 MB size safety threshold')
-              manifest={'schema':1,'revision':rev,'source':'Scryfall default_cards bulk data; unique paper Oracle identities','updatedAt':updated,'count':count,'shards':shards,'bytes':size,'abilityProfiles':{'schema':1,'revision':revision,'count':count,'audit':{'scope':'Every serialized catalog record re-parsed using shared Beta parser','catalogRevision':rev,'count':count,'matched':matched,'missing':missing,'mismatch':mismatch,'pass':True}}}
+              manifest={'schema':1,'revision':rev,'source':'Scryfall default_cards bulk data; unique paper Oracle identities','updatedAt':updated,'count':count,'shards':shards,'bytes':size,'abilityProfiles':{'schema':1,'revision':revision,'sourceClosureSha256':CLOSURE.read_text().strip(),'count':count,'audit':{'scope':'Every serialized catalog record re-parsed using shared Beta parser','catalogRevision':rev,'count':count,'matched':matched,'missing':missing,'mismatch':mismatch,'pass':True}}}
               if previous and previous['revision']!=rev:
                   (root/'card-catalog-previous-manifest.json').write_bytes(encode(previous))
               temp=root/'card-catalog-manifest.tmp'
@@ -128,7 +256,7 @@ jobs:
               if current.exists():
                   prev=json.loads(current.read_text());pt=datetime.fromisoformat(prev['updatedAt'].replace('Z','+00:00'))
                   if updated<pt: raise ValueError('Refusing older catalog source')
-                  if updated==pt and prev.get('abilityProfiles',{}).get('revision')==pathlib.Path('/tmp/arcane-profile-revision').read_text().strip(): print('Catalog already current');return
+                  if updated==pt and prev.get('abilityProfiles',{}).get('revision')==REVISION.read_text().strip() and prev.get('abilityProfiles',{}).get('sourceClosureSha256')==CLOSURE.read_text().strip(): print('Catalog already current');return
               uri=entry.get('jsonl_download_uri')
               if not uri: raise ValueError('Missing jsonl_download_uri; metadata keys: '+', '.join(sorted(entry)))
               u=urlparse(uri)
@@ -138,8 +266,37 @@ jobs:
                       publish((json.loads(line) for line in stream if line.strip()),root,entry.get('updated_at'))
           if __name__=='__main__':run(pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.').resolve())
           PYTHON
-          python /tmp/build_arcane_catalog.py .
+          if [[ "$GITHUB_REF" == 'refs/heads/main' ]]; then
+            python /tmp/build_arcane_catalog.py .
+            manifest=card-catalog-manifest.json
+          else
+            work=$(mktemp -d "$RUNNER_TEMP/catalog.XXXXXX")
+            cp card-catalog-manifest.json "$work/"
+            python /tmp/build_arcane_catalog.py "$work"
+            manifest="$work/card-catalog-manifest.json"
+          fi
+          python - "$manifest" <<'PYTHON'
+          import hashlib, json, os, sys
+          from pathlib import Path
+          catalog = json.loads(Path(sys.argv[1]).read_text())
+          profiles = catalog['abilityProfiles']
+          audit = profiles['audit']
+          assert audit['pass'] and audit['count'] == audit['matched'] == catalog['count']
+          assert audit['missing'] == audit['mismatch'] == 0
+          print('ARCANE_CATALOG_RECEIPT ' + json.dumps({
+              'betaSha256': hashlib.sha256(Path('beta.html').read_bytes()).hexdigest(),
+              'commit': os.environ['GITHUB_SHA'],
+              'ref': os.environ['GITHUB_REF'],
+              'profileRevision': profiles['revision'],
+              'sourceClosureSha256': profiles['sourceClosureSha256'],
+              'catalogRevision': catalog['revision'],
+              'updatedAt': catalog['updatedAt'],
+              'shards': len(catalog['shards']),
+              'audit': audit,
+          }, sort_keys=True))
+          PYTHON
       - name: Publish generated catalog only
+        if: github.ref == 'refs/heads/main'
         run: |
           git add -- card-catalog card-catalog-manifest.json
           if test -f card-catalog-previous-manifest.json; then git add -- card-catalog-previous-manifest.json; fi
