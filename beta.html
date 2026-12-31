@@ -181,7 +181,131 @@ html body #menu166 #menuBody166 .ribbonContent130 #opt145 #arc84Build > button:l
 .a32flight{will-change:transform,clip-path;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 @media(prefers-reduced-motion:reduce){.a32flight{will-change:auto;filter:none}}
 </style>
-</head><body><header class="scroll169"><h1><span class="arc8111Brand">✦ Arcane Archive</span> <small style="font:12px system-ui">V17.9.4.5.2.90 Storage Beta 2</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=coloraz>Mana color → Name A–Z</option><option value=colormv>Mana color → Mana value</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script type="application/x-arcane-initializer">
+<style>
+/* Use the Archive's masthead while the saved collection is opening. */
+#arcaneStorageGate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: auto;
+  box-sizing: border-box;
+  color: #eee6d6;
+  background: #151820;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+#arcaneStorageGate .arcStartupMasthead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 9px max(16px, env(safe-area-inset-right))
+    9px max(16px, env(safe-area-inset-left));
+  padding-top: max(9px, env(safe-area-inset-top));
+  border-bottom: 1px solid #58482f;
+  background: linear-gradient(110deg, #282319, #1b1d26 58%);
+  color: #e1c18a;
+  font: 23px/1.2 Georgia, serif;
+}
+
+#arcaneStorageGate .arcStartupStatus {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+#arcaneStorageGate .arcStartupLoading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#arcaneStorageGate:is([data-stage="loading"], [data-stage="waiting"]) .arcStartupLoading {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 15px 0 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  color: #d1c7b5;
+  font-size: 14px;
+}
+
+#arcaneStorageGate [hidden],
+#arcaneStorageGate[data-stage="failed"] .arcStartupLoading {
+  display: none !important;
+}
+
+#arcaneStorageGate .arcStartupRecovery,
+#arcaneStorageGate .arcStartupNoScript {
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid #554b38;
+  border-radius: 12px;
+  background: #20232b;
+  overflow-wrap: anywhere;
+}
+
+#arcaneStorageGate .arcStartupRecovery h2 {
+  margin: 0 0 6px;
+  color: #e1c18a;
+  font: 19px/1.25 Georgia, serif;
+}
+
+#arcaneStorageGate .arcStartupRecovery p { margin: 0; }
+#arcaneStorageGate .arcStartupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#arcaneStorageGate .arcStartupActions button {
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  white-space: normal;
+}
+</style>
+</head><body><div id="arcaneStorageGate" aria-label="Arcane Archive startup" role="region" data-stage="quiet">
+  <div class="arcStartupMasthead"><span aria-hidden="true">✦</span> Arcane Archive</div>
+  <div class="arcStartupStatus">
+    <p class="arcStartupLoading" role="status">Loading collection…</p>
+    <section class="arcStartupRecovery" aria-labelledby="arcaneStorageTitle" hidden>
+      <h2 id="arcaneStorageTitle">Still opening your collection</h2>
+      <p class="arcStartupMessage" role="status">If this file preview stays here, open the test build in Safari.</p>
+      <div class="arcStartupActions">
+        <button type="button" data-arcane-retry hidden onclick="location.reload()">Reload</button>
+        <button type="button" data-arcane-legacy hidden>Export original .90 backup</button>
+        <button type="button" data-arcane-current hidden>Export IndexedDB backup</button>
+      </div>
+    </section>
+    <noscript><p class="arcStartupNoScript">This preview can’t run Arcane Archive. Open the test build in Safari.</p></noscript>
+  </div>
+</div>
+<script>
+(() => {
+  const gate = document.getElementById('arcaneStorageGate');
+  setTimeout(() => {
+    if (gate.isConnected && gate.dataset.stage === 'quiet') gate.dataset.stage = 'loading';
+  }, 350);
+  setTimeout(() => {
+    if (!gate.isConnected || gate.dataset.stage === 'failed') return;
+    gate.dataset.stage = 'waiting';
+    gate.querySelector('.arcStartupRecovery').hidden = false;
+    gate.querySelector('[data-arcane-retry]').hidden = false;
+  }, 8000);
+})();
+</script>
+<header class="scroll169"><h1><span class="arc8111Brand">✦ Arcane Archive</span> <small style="font:12px system-ui">V17.9.4.5.2.90 Storage Beta 3</small></h1><div class=row><input id=q placeholder="Search your collection" oninput="render()"><button onclick="toggleNav16()" aria-label="Open navigation">☰ Archive</button><button class=primary onclick="addMenu()">+ Add cards</button></div></header><aside id="nav16" aria-label="Archive navigation"></aside><div id="veil16" hidden onclick="toggleNav16(false)"></div><main><div class="row toolbar"><details id="filterMenu"><summary>Filters <span id="filterCount"></span></summary><div class="menuPanel"><select id=condition onchange=render()><option value="">All conditions</option><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select><select id=finish onchange=render()><option value="">All finishes</option><option>nonfoil</option><option>foil</option><option>etched</option></select><select id=df onchange=render()></select><select id=color onchange=render()><option value="">All colors</option><option value=W>White</option><option value=U>Blue</option><option value=B>Black</option><option value=R>Red</option><option value=G>Green</option><option value=M>Multicolored</option><option value=C>Colorless</option></select><input id=keyword placeholder="Abilities or rules text" oninput=render()><select id=gcFilter onchange=render() aria-label="Game Changer filter"><option value="">All Game Changer statuses</option><option value="yes">Game Changers only</option><option value="unknown">Game Changer status unknown</option></select><button id=metadata onclick=hydrate()>Load card details</button><button onclick="clearFilters()">Reset filters</button></div></details><details><summary aria-label="Manage collection">Manage</summary><div class="menuPanel"><button onclick="hydrate(true)">Refresh Card Data</button><button onclick="selectFiltered()">Select all filtered</button><button onclick="selected.clear();render()">Clear selection</button><button onclick="bulk()">Bulk assign to deck</button><button class="danger14" onclick="delete14()">Delete selected cards</button><button onclick="backup()">Export backup</button><button type="button" onclick="arcClearLegacy172()">Clear old saved swap comparisons</button><button onclick="document.getElementById('import').click()">Import backup</button></div></details><label style="display:flex;align-items:center;gap:6px"><select id=sort148 onchange="sort148Change()" aria-label="Sort cards"><option value=recent>Recently added</option><option value=az>Name A–Z</option><option value=za>Name Z–A</option><option value=coloraz>Mana color → Name A–Z</option><option value=colormv>Mana color → Mana value</option><option value=mvup>Mana value: low to high</option><option value=mvdown>Mana value: high to low</option><option value=pup>Price: low to high</option><option value=pdown>Price: high to low</option><option value=dnew>Release: newest first</option><option value=dold>Release: oldest first</option><option value=fitdown>Best fit to least fit</option><option value=fitup>Least fit to best fit</option></select></label><button id=select169 onclick="toggleSelect169()">Select cards</button><button id=density169 onclick="toggleDensity169()">3 columns</button><span id=selection class=muted></span><input type=file id=import hidden accept='.json' onchange=restore(event)></div><button id=back hidden onclick="active='';$('df').value='';$('q').value='';$('color').value='';$('keyword').value='';$('condition').value='';$('finish').value='';$('gcFilter').value='';selected.clear();render()">← Back to My Collection</button><p id=metaStatus class=muted></p><button id=suggest hidden style="display:none">Suggested cards</button><h2 id=heading>My Collection</h2><div id=deckTop154 class=row hidden></div><p id=count class=muted></p><section id=deckIntel hidden></section><details id=tracker147 class=analysis hidden><summary id=trackerTitle147>Deck Change Tracker</summary><div id=trackerBody147></div></details><details id=synergy15 class=analysis hidden ontoggle="if(this.open)showSynergy15()"><summary>✦ Interaction analysis & draw consistency</summary><div id=synergyBody15></div></details><details id=opt145 class=analysis hidden ontoggle="if(this.open)opt145Render()"><summary>✦ Deck Optimization</summary><div id=optBody145></div></details><details id=suggestionPanel class=analysis hidden ontoggle="if(this.open)recommend()"><summary>✦ Complete Your Deck</summary><div id=suggestionBody></div></details><section id="market16" hidden></section><div id=grid class=grid></div><footer><button onclick="credits()">About &amp; Credits</button></footer></main><dialog id=modal></dialog><script type="application/x-arcane-initializer">
 const $=id=>document.getElementById(id),m=$('modal');let state={cards:[],decks:[]},active='',selected=new Set();var marketView16=false,refreshing16=false;state=JSON.parse(ArcaneStorage.snapshot);
 ArcaneStorage.afterRollback(saved=>{
   state=saved;
@@ -1251,7 +1375,12 @@ function arc164MarketGroups(pool,row){const keys=['up','down','stable'],labels=[
 function arc165Period(b,days){const root=b.closest('.arc164MarketGroups');root.querySelectorAll('.arc165Periods button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));root.querySelectorAll('.arc165Window').forEach(n=>n.hidden=Number(n.dataset.days)!==days);arc166Activate(root);}
 function arc164SelectMarket(b,i){const root=b.closest('.arc165Window')||b.closest('.arc164MarketGroups');root.querySelectorAll('.arc164Segments button').forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)));root.querySelectorAll('.arc164MarketList').forEach((n,j)=>n.hidden=i!==j);arc166Activate(root.closest('.arc164MarketGroups'));}
 function arc90MarketThumb(card){
-  return '<div class="arcMarketThumb90">'+image(card)+'</div>';
+  const thumbnail = image(card).replace(
+    /^<div class="foil11 (?:etched11)?">(<div class="face153".*)<span class="apFoilStrip" aria-hidden="true"><\/span><\/div>$/,
+    // Keep the existing foil treatments on the artwork and off the Flip button.
+    (_, faces) => faces.replace(/<img [^>]*>/, art => foilWrap11(art, card.finish))
+  );
+  return '<div class="arcMarketThumb90">'+thumbnail+'</div>';
 }
 function renderMarket16(){let nav=$('nav16'),host=$('market16');nav.innerHTML=`<h2>✦ Archive</h2><button class="${!active&&!marketView16?'chosen16':''}" onclick="navigate16('')">▤ Collection</button><button class="${marketView16?'chosen16':''}" onclick="navigate16('market')">✦ Sell & trade</button><button type="button" onclick="arcOpenShoppingList()">Wishlist &amp; Purchasing</button><button onclick="toggleNav16(false);addMenu()">Add Cards</button><h3>Your Decks</h3>${state.decks.map(d=>`<button class="${active===d.id?'chosen16':''}" onclick="navigate16('${esc(d.id)}')">${sig167(1)}${esc(d.name)}</button>`).join('')}<button onclick="toggleNav16(false);createDeck()">＋ New deck</button>`;host.hidden=!marketView16&&!active;$('grid').hidden=marketView16;if(marketView16)$('heading').textContent='Sell & Trade';if(!marketView16&&!active){host.innerHTML='';return}let pool=sortMarket161(marketView16?visibleCards():state.cards.filter(c=>c.assign?.[active])),marked=pool.filter(c=>trade16(c).status!=='None'),flags=pool.filter(flagged16).sort((a,b)=>mid124(b)-mid124(a)),moves=pool.filter(c=>['up','down','stable'].includes(arc164Trend(change16(c)))).sort((a,b)=>Math.abs(change16(b))-Math.abs(change16(a))),total=pool.reduce((a,c)=>{let v=value16(c),q=active?c.assign[active]:c.qty;return [a[0]+(v?.[0]||0)*q,a[1]+(v?.[1]||0)*q]},[0,0]);let row=(c,override,snapshot)=>{let v=value16(c),t=trade16(c),ch=override===undefined?change16(c):override;return `<div class="marketRow16" data-market-card="${esc(c.id)}">${arc90MarketThumb(c)}<div>${selectMode169?`<label class="marketCheck116"><input type="checkbox" aria-label="Select ${esc(c.name)}" ${selected.has(c.id)?'checked':''} onchange="this.checked?selected.add('${c.id}'):selected.delete('${c.id}');updateSelection()"> Select card</label>`:''}<b>${esc(c.name)}</b><p class=muted>${esc(c.set)} · ${esc(c.finish)} · ${esc(c.condition)}</p><p>${v?money16(v[0])+' – '+money16(v[1]):'No price'}${' · '+arc164TrendHTML(ch)}</p>${snapshot?`<p class=muted>Reference ${money16(snapshot.old)} → ${money16(snapshot.last)} · ${Math.max(1,Math.round(snapshot.days))}d between snapshots</p>`:''}${t.status==='None'&&t.ask==null?'':`<p>${esc(t.status)}${t.qty?' · '+t.qty+' copies':''}${t.ask!=null?' · Asking '+money16(t.ask):''}</p>`}${active?'<p class=muted>Review alternatives in Deck Optimization before removing this card.</p>':''} <button onclick="editTrade16('${c.id}')">Sell / Trade</button></div></div>`};host.innerHTML=`<div class=marketBox16><section class=arcValueSummary><h3>✦ ${marketView16?'Collection value':'Deck value & sale opportunities'}</h3><div class=marketStat16>${money16(total[0])} – ${money16(total[1])}</div><p class=muted>Estimated gross value of ${marketView16?'filtered collection':'deck'}; ${pool.filter(c=>!value16(c)).length} entries without prices excluded. Condition multipliers are illustrative, not actual condition-specific sales.</p></section>${missing166(pool)}<p id=marketProgress16 role=status></p><details ontoggle="if(this.open)arc166All(this)"><summary><span class="arc104Label"><span class="valueLabel1747">Valuable Cards</span><small class="arc104Hint">${flags.length} ${flags.length===1?'card':'cards'}</small></span><button type="button" class="valueInfo124" aria-label="About valuable cards and threshold" onclick="event.preventDefault();event.stopPropagation();marketSettings16()">ⓘ</button></summary><p class=muted>Estimated midpoint per copy: ${money16(prefs16().threshold)} or more.</p><template>${flags.map(c=>row(c)).join('')||'<p>No cards meet your threshold.</p>'}</template><div class=arc166Rows></div></details><details ontoggle="if(this.open)arc166Activate(this.querySelector('.arc164MarketGroups'))"><summary><span class="arc104Label">Market Movements<small class="arc104Hint">${moves.length} ${moves.length===1?'movement':'movements'} · 30 days</small></span></summary><details class="arc172MarketHelp"><summary>ⓘ About Market Movements</summary><p class=muted>Percentage changes from earlier saved printing-price references. Actual snapshot intervals may be shorter. Significant threshold: ${arc165Threshold()}%. Watch threshold: ${arc165Watch()}%.</p></details>${arc164MarketGroups(pool,row)}</details>${marketView16?`<details ontoggle="if(this.open)arc166All(this)"><summary><span class="arc104Label">Trade Binder &amp; Potential Sales<small class="arc104Hint">${marked.length} ${marked.length===1?'card':'cards'}</small></span></summary><template>${marked.map(c=>row(c)).join('')||'<p>Mark a card from its details to start.</p>'}</template><div class=arc166Rows></div></details><details ontoggle="if(this.open)arc166All(this)"><summary><span class="arc104Label">All Filtered Cards</span></summary><p class=muted>Price sorting uses the midpoint of the estimated resale range per copy. Unpriced cards appear last; each section is sorted separately.</p><template>${pool.filter(c=>!marked.includes(c)&&!flags.includes(c)).map(c=>row(c)).join('')}</template><div class=arc166Rows></div></details>`:''}</div>`}
 async function refreshPrices16(id,missingOnly=false,allArchive=false){if(refreshing16)return;refreshing16=true;let pool=state.cards.filter(c=>c.sid&&(!missingOnly||!value16(c))&&(id?c.id===id:allArchive||!active||c.assign?.[active])),ok=0,fail=0;let progress=()=>{let p=$('marketProgress16');if(p)p.textContent=`${ok+fail}/${pool.length} checked · ${fail} unavailable`;let g=$('globalPriceProgress15');if(g)g.textContent=`${ok+fail}/${pool.length} checked · ${fail} unavailable`};progress();for(let c of pool){try{let r=await fetch('https://api.scryfall.com/cards/'+encodeURIComponent(c.sid));if(!r.ok)throw Error();let j=await r.json(),key=c.finish==='foil'?'usd_foil':c.finish==='etched'?'usd_etched':'usd',p=Number(j.prices?.[key]);if(!(p>0))throw Error();let h=c.history16||[],now=Date.now();if(h.length&&now-h[h.length-1].t<86400000)h.pop();h.push({t:now,p});c.history16=h.slice(-90);c.price=p;c.priceChecked16=now;ok++}catch(e){fail++}progress();await new Promise(r=>setTimeout(r,125))}refreshing16=false;if (!(await save())) return false;progress();if(id&&m.open)detail(id);arc16PriceNotice(ok,fail)}
@@ -1816,17 +1945,17 @@ function arc90GuidePlan(deck, leaders, known, currentStats) {
 }
 
 function arc90PrimerMore(guide, personalized) {
-  return '<details class="primer173Group arc12Fold arc358Peer arc90PrimerMore">' +
-    '<summary>More Strategy Guidance</summary>' +
+  return '<details class="arc90PrimerMore">' +
+    '<summary>More Strategy Guidance</summary><div class="arc90PrimerMoreBody">' +
     (personalized ? '<h4>Automatic strategy</h4><p>' + esc(guide.summary) + '</p>' : '') +
     guide.sections.filter(item=>item.paragraphs.length).map(item=>'<section><h4>' + esc(item.title) +
       '</h4>' + item.paragraphs.map(copy=>'<p>' + esc(copy) + '</p>').join('') + '</section>').join('') +
-    '</details>';
+    '</div></details>';
 }
 
 function primer173Paint(){const d=state.decks.find(x=>x.id===active),b=$('primer173Body');if(!d||!b)return;try{const z=deckStats(d),rows=z.rows||[],leaders=z.leaders||[],known=rows.filter(x=>x.c.metaReady),total=rows.reduce((a,x)=>a+x.n,0),covered=known.reduce((a,x)=>a+x.n,0),labels={lands:'Lands',ramp:'Ramp',draw:'Card advantage',interaction:'Interaction',protection:'Protection',creatures:'Creatures',recovery:'Recursion',evasion:'Evasion'},roleKeys=Object.keys(labels),counts=Object.fromEntries(roleKeys.map(k=>[k,known.reduce((a,x)=>a+(roles(x.c)[k]?x.n:0),0)])),themes=order151(z).slice(0,4).map(x=>typeof arc11Label==='function'?arc11Label(x):x),explicit=[d.primary15,d.secondary15].filter(Boolean),cardButton=(c,why)=>'<button type="button" class="primer173Card" data-pcard="'+esc(c.id||'')+'" data-pname="'+esc(c.name)+'"><span class="primer174Thumb">'+(primer174Image(c,rows)?'<img loading="lazy" src="'+esc(primer174Image(c,rows))+'" alt="'+esc(c.name)+' card preview">':'<span class="primer174Missing">Card preview</span>')+'</span><span class="primer174Text"><span>'+esc(c.name)+'</span><small>'+esc(why)+'</small><span class="primer173Cost">'+esc(c.manaCost||'')+'</span></span></button>';const guide=arc90GuidePlan(d,leaders,known,z);
   const personalized=typeof d.primer174Custom==='string'&&d.primer174Custom.trim().length>0;
-  let leaderHtml=leaders.length?'<div class="arc3414PrimerLeaders" style="--leader-count:'+Math.min(2,leaders.length)+'">'+leaders.map(c=>cardButton(c,'Commander')).join('')+'</div>':'<p>No commander configured.</p>';let groups=roleKeys.filter(k=>k!=='lands'&&counts[k]>0).map(k=>{let seen=new Set();let cards=known.filter(x=>roles(x.c)[k]).sort((a,b)=>(b.n-a.n)||((a.c.mv??99)-(b.c.mv??99))).filter(x=>{if(seen.has(x.c.name))return false;seen.add(x.c.name);return true}).slice(0,3);return '<details class="primer173Group"><summary>'+esc(labels[k])+' · '+counts[k]+' copies</summary>'+cards.map(x=>cardButton(x.c,labels[k]+' candidate · '+x.n+' assigned')).join('')+'</details>'}).join('');b.innerHTML='<h2>Deck Primer</h2><p class="muted">Automatic, rule-based guide · '+esc(d.name)+' · '+esc(d.format)+'</p><p>'+total+' assigned copies</p>'+(covered<total?'<p class="muted">Incomplete card data: roles and themes may be undercounted.</p>':'')+'<h3>Strategy at a Glance</h3>'+
+  let leaderHtml=leaders.length?'<div class="arc3414PrimerLeaders" style="--leader-count:'+Math.min(2,leaders.length)+'">'+leaders.map(c=>cardButton(c,'Commander')).join('')+'</div>':'<p>No commander configured.</p>';let groups=roleKeys.filter(k=>k!=='lands'&&counts[k]>0).map(k=>{let seen=new Set();let cards=known.filter(x=>roles(x.c)[k]).sort((a,b)=>(b.n-a.n)||((a.c.mv??99)-(b.c.mv??99))).filter(x=>{if(seen.has(x.c.name))return false;seen.add(x.c.name);return true}).slice(0,3);return '<details class="primer173Group"><summary>'+esc(labels[k])+' · '+counts[k]+' copies</summary>'+cards.map(x=>cardButton(x.c,labels[k]+' candidate · '+x.n+' assigned')).join('')+'</details>'}).join('');b.innerHTML='<h2>Deck Primer</h2><p class="muted">Automatic, rule-based guide · '+esc(d.name)+' · '+esc(d.format)+'</p><p>'+total+' assigned copies</p>'+(covered<total?'<p class="muted">Incomplete card data: roles and themes may be undercounted.</p>':'')+'<h3 id="arc90StrategyAtGlance">Strategy at a Glance</h3>'+
   '<p class="muted">'+(personalized?'Personalized strategy':'Automatically generated strategy')+'</p>'+
   '<p class="primer174Summary'+(personalized?' primer174Personal90':'')+'">'+esc(personalized?d.primer174Custom:guide.summary)+'</p>'+
   arc90PrimerMore(guide,personalized)+
@@ -5912,7 +6041,7 @@ function arc27DiscountRule(l){return String(l.rules||'').match(/the first non-Le
 function arc27Eligible(c){return arc27Flying(c)&&!arc26HasSubtype(c,'lemur')&&!/\bis every creature type\b/i.test(c.rules||'')}
 function arc26HasSubtype(c,k){const t=arc26Type(c);return t.subtypes.includes(k.toLowerCase())||(t.types.includes('creature')&&((c.keywords||[]).some(x=>String(x).toLowerCase()==='changeling')||/^(?:changeling\b|this (?:card|creature) is every creature type\b)/im.test(c.rules||'')))}
 function arc26Fields(line,kind){const t=line.toLowerCase(),clause=t.split(',')[0];let event=null,controller=null,duration=null;if(kind==='Triggered ability candidate'){if(/\bcreatures?\b.*\benters?\b/.test(clause))event='creature enters';else if(/\bcreatures?\b.*\bdies?\b/.test(clause))event='creature dies';else if(/\byou cast\b/.test(clause))event='spell cast';else if(/\bend step\b/.test(clause))event='end step';if(/\b(?:an opponent controls|your opponents control|opponent's control)\b/.test(clause))controller='opponent';else if(/\b(?:you control|under your control|you cast)\b/.test(clause))controller='you';}if(/\buntil end of turn\b/.test(t))duration='until end of turn';else if(/\buntil your next turn\b/.test(t))duration='until your next turn';return {event,controller,duration,requiresFlying:/\bwith flying\b/.test(clause),excludesSubtype:clause.match(/\bnon-([a-z]+) creature spell\b/)?.[1]||null,frequency:/\bfirst\b/.test(clause)?'first':null,turnWindow:/during each of your turns/.test(clause)?'your turn':/each turn/.test(clause)?'each turn':null}}
-const arc26Report={version:'17.9.4.5.2.90-storage.2',network:[],tests:[]};
+const arc26Report={version:'17.9.4.5.2.90-storage.3',network:[],tests:[]};
 function arc26ReportText(){arc28Run();return JSON.stringify({...arc26Report,generatedAt:new Date().toISOString()},null,2)}
 async function arc26Copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(!ok)prompt('Copy this text:',text);return ok}}
 function arc26Export(){arc3411ExportPanel();}
@@ -12593,7 +12722,7 @@ function arc72PrimerRelationships(d){
 const arc72PrimerBase=primer173Paint;primer173Paint=function(){const r=arc72PrimerBase.apply(this,arguments);arc72PrimerRelationships(state.decks.find(x=>x.id===active));return r;};
 function arc24StudioEntry(root,id){
  const d=state.decks.find(x=>x.id===active);if(!root||!d)return;
- const entries={deckIntel:['Improve deck','recommend'],primer173:['Explore strategic improvements','recommend'],combo172:['Explore combo opportunities','combos'],opt145:['Enter Workshop','recommend'],tracker147:['Plan new changes','manual'],market16:['Explore purchasing','purchase']};
+ const entries={combo172:['Explore combo opportunities','combos'],opt145:['Enter Workshop','recommend'],tracker147:['Plan new changes','manual'],market16:['Explore purchasing','purchase']};
  const item=entries[id];if(!item)return;
  let b=root.querySelector(':scope>.a24entry');if(!b){b=arc24StudioBtn(item[0],()=>{},'a24entry');const summary=root.querySelector(':scope>summary');if(summary)summary.after(b);else root.prepend(b);}
  b.onclick=()=>arc24StudioOpen(d,item[1]);
@@ -13656,21 +13785,11 @@ html body #fixed091.a30editing .arc78Ribbon button:last-child{min-width:44px!imp
 </style>
 <style>
 body.custom153,body.custom153::before {background-position:var(--arc-storage-bg-pos,center)}
-#arcaneStorageGate {position:fixed;inset:0;z-index:2147483646;background:#121620;color:#f3eada;
-display:grid;place-items:center;padding:24px;overflow:auto;font:16px/1.45 system-ui}
-#arcaneStorageGate section {max-width:440px;text-align:center}
-#arcaneStorageGate button {margin:6px}
 #arcaneStorageNotice {position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));
 z-index:2147483645;background:#162821;color:#effdf3;border:1px solid #8ee0a8;padding:10px 14px;
 border-radius:10px;max-width:460px;margin-inline:auto;font:14px/1.4 system-ui}
 #arcaneStorageNotice[data-failure="true"],[data-arc-storage-feedback] {background:#3f2020;border-color:#ffaa9b}
 </style>
-<div id="arcaneStorageGate" role="dialog" aria-modal="true" aria-labelledby="arcaneStorageTitle">
- <section><h2 id="arcaneStorageTitle">Opening your collection</h2><p role="status">Checking saved data…</p>
- <button data-arcane-retry hidden onclick="location.reload()">Retry</button>
- <button data-arcane-legacy hidden>Export original .90 backup</button>
- <button data-arcane-current hidden>Export IndexedDB backup</button></section>
-</div>
 <div id="arcaneStorageNotice" role="status" aria-live="polite" hidden></div>
 <script>/* Arcane Archive .90 transactional collection storage. The legacy backup stays intact. */
 const ArcaneCollectionDB = (() => {
@@ -14187,10 +14306,15 @@ const ArcaneStorage = (() => {
     } catch (cause) {
       // Keep the page inert and offer the unmodified rollback copy on any
       // startup failure. Never load an empty collection over unreadable data.
+      gate.dataset.stage = 'failed';
       gate.querySelector('h2').textContent = 'Collection could not open';
-      gate.querySelector('p').textContent = cause.name === 'QuotaExceededError'
+      const message = gate.querySelector('.arcStartupMessage');
+      message.textContent = cause.name === 'QuotaExceededError'
         ? 'The device ran out of storage during migration. Your original collection is available to download.'
-        : cause.message;
+        : cause.name === 'SecurityError'
+          ? 'This browser view blocked saved storage. If you opened a file preview, open the test build in Safari.'
+          : cause.message;
+      gate.querySelector('.arcStartupRecovery').hidden = false;
       gate.querySelector('[data-arcane-retry]').hidden = false;
       const old = ArcaneCollectionDB.legacyRead().raw;
       if (old != null) {
@@ -14297,5 +14421,74 @@ ArcaneStorage.start().then(()=>{
 #primer173Body .primer174Personal90 {white-space:pre-wrap;overflow-wrap:anywhere}
 #primer173Body .arc90PrimerMore h4 {margin:12px 0 4px}
 #primer173Body .arc90PrimerMore section p {margin-block:4px 10px;overflow-wrap:anywhere}
+</style>
+<style>
+/* Round the art at its displayed size, including its full foil treatment. */
+#market16 .marketBox16 .arcMarketThumb90 img,
+#market16 .marketBox16 .arcMarketThumb90 .foil11 {
+  border-radius: 6px !important;
+}
+
+#market16 .marketBox16 .arcMarketThumb90 .foil11 {
+  inline-size: fit-content !important;
+  margin-inline: auto;
+  overflow: hidden !important;
+}
+
+#market16 .marketBox16 .arcMarketThumb90 .foil11:has(img:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* Give the opening strategy one heading and the disclosure one tappable surface. */
+html body #menu166 #menuBody166 .ribbonContent130 #primer173Body>#arc90StrategyAtGlance {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+html body #menu166 #menuBody166 .ribbonContent130 #primer173Body>details.arc90PrimerMore {
+  border: 1px solid var(--arc19Line, #6e6655) !important;
+  border-radius: 9px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body #menu166 #menuBody166 .ribbonContent130 #primer173Body>details.arc90PrimerMore>summary {
+  display: block !important;
+  position: relative;
+  min-height: 44px;
+  padding: 11px 36px 11px 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font: 600 15px/1.4 system-ui, sans-serif !important;
+  list-style: none;
+  cursor: pointer;
+}
+
+#primer173Body .arc90PrimerMore>summary::-webkit-details-marker { display: none; }
+#primer173Body .arc90PrimerMore>summary::marker { content: ''; }
+
+html body #menu166 #menuBody166 .ribbonContent130 #primer173Body>details.arc90PrimerMore>summary::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  top: 16px !important;
+  right: 15px !important;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+html body #menu166 #menuBody166 .ribbonContent130 #primer173Body>details.arc90PrimerMore[open]>summary::after {
+  top: 20px !important;
+  transform: rotate(225deg);
+}
+
+#primer173Body .arc90PrimerMoreBody { padding: 0 12px 8px; }
 </style>
 </body></html>
