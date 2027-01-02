@@ -1,13 +1,13 @@
 {
-  "sourceDate": "2027-01-01",
-  "count": 138537,
+  "sourceDate": "2027-01-02",
+  "count": 140037,
   "added": 1500,
   "failedThisRun": 0,
   "failureExamples": [],
   "retryIds": [],
   "coverage": "partial",
-  "sha256": "c351f61567257e69d7da3c999cf2ab55af77b0b7c0e353e0ebe31fa94c693395",
-  "pending": 336601,
+  "sha256": "e3cd9ffca52520953418ca0a5d728efe14fddad845502c3f60287aaf73720514",
+  "pending": 335101,
   "unavailable": 77553,
   "unavailableIds": [
     "0a40a9bc-49ea-433f-b3bf-2b303b8fda8e",
@@ -77565,7 +77565,7 @@
     "e7c9e942-ad37-4b4e-95ea-265b8b1ed418"
   ],
   "paperPrintings": 543289,
-  "indexedPaperPrintings": 129182,
+  "indexedPaperPrintings": 130682,
   "paperIdentities": 38659,
   "indexedPaperIdentities": 38659,
   "paperNames": 38134,
